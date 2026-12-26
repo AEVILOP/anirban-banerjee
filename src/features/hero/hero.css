@@ -17,7 +17,7 @@
 
 .portfolio-editorial .ea-stage {
   min-height: 0;
-  padding-block: clamp(44px, 6vw, 90px);
+  padding-block: clamp(10px, 1.6vw, 20px) clamp(36px, 5vw, 72px);
 }
 
 .portfolio-editorial .ea-canvas {
@@ -210,7 +210,7 @@
 
 @media (max-width: 650px) {
   .portfolio-editorial .ea-hero { --ea-w: calc(100% - 36px); }
-  .portfolio-editorial .ea-stage { padding-block: 38px; }
+  .portfolio-editorial .ea-stage { padding-block: 10px 32px; }
   .portfolio-editorial .ea-canvas { row-gap: 19px; }
   .portfolio-editorial .ea-name { gap: 5px; }
   .portfolio-editorial .ea-intro-headline { font-size: clamp(1.15rem, 4.8vw, 1.45rem); }

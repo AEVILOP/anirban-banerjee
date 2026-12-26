@@ -31,9 +31,6 @@ export function Experience() {
   const timerReadoutRef = useRef<HTMLElement | null>(null)
   const lastLabelRef = useRef<string | null>(null)
 
-  unlockedRef.current = unlocked
-  phaseRef.current = scanPhase
-
   useLayoutEffect(() => {
     if (!sectionRef.current || prefersReducedMotion()) return
     const ctx = gsap.context(() => {

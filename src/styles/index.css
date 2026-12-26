@@ -6,6 +6,8 @@
 @source "../components/ui/frosted-folder-lookbook.tsx";
 @source "../components/ui/team-lanyard-rail.tsx";
 @source "../components/ui/lanyard-badge.tsx";
+@source "../components/ui/stacking-cards.tsx";
+@source "../components/ui/contribution-skyline.tsx";
 
 @theme {
   --color-background: #EFF2EC;
@@ -141,12 +143,12 @@ section.site-section[id] { scroll-margin-top: calc(var(--nav-height) - 32px); }
 
 .container { width: min(100% - 96px, 78rem); margin-inline: auto; }
 
-/* Solid sage paper header — zero glassmorphism */
+/* Transparent header floating cleanly over the drafting canvas */
 .site-header {
   position: sticky;
-  z-index: 5;
+  z-index: 30;
   top: 0;
-  background: var(--surface);
+  background: transparent;
 }
 .nav-inner { min-height: var(--nav-height); display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 

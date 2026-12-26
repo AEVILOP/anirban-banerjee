@@ -33,18 +33,19 @@
 .about-stage {
   position: relative;
   width: 100%;
-  min-height: 100svh;
+  min-height: calc(100svh - var(--nav-height));
   display: flex;
   align-items: center;
 }
 
-/* ---------- Tear-Up Entrance Curtain ---------- */
+/* ---------- Physical Paper Tear Curtain ---------- */
 .about-tear-curtain {
   position: absolute;
   inset: 0;
   z-index: 20;
   pointer-events: none;
   overflow: hidden;
+  perspective: 1400px;
 }
 
 .tear-half {
@@ -52,15 +53,18 @@
   top: -2%;
   bottom: -2%;
   width: 54%;
-  will-change: transform;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .tear-half-left {
   left: 0;
+  transform-origin: 0% 30%;
 }
 
 .tear-half-right {
   right: 0;
+  transform-origin: 100% 38%;
 }
 
 .tear-sheet-svg {
@@ -74,11 +78,12 @@
   top: 0;
   bottom: 0;
   left: 50%;
-  width: 120px;
+  width: 80px;
   transform: translateX(-50%);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
+  padding-top: clamp(2.5rem, 6vh, 4rem);
   will-change: transform, opacity;
 }
 
@@ -91,15 +96,18 @@
 
 .tear-sign-pill {
   position: relative;
-  padding: 5px 12px;
+  padding: 5px 11px;
   border: 1px solid var(--about-stroke);
+  border-radius: 2px;
   background: var(--about-bg);
   color: var(--about-ink);
   font-family: "IBM Plex Mono", var(--mono);
-  font-size: .7rem;
+  font-size: 0.68rem;
   font-weight: 500;
-  letter-spacing: .16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 rgba(23, 25, 22, 0.12);
 }
 
 /* ---------- Clean Simple About Me Layout ---------- */
@@ -107,12 +115,38 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  padding-block: clamp(4.5rem, 8vw, 7rem);
+  padding-block: clamp(3.5rem, 6.5vw, 5.5rem);
   will-change: transform, opacity;
 }
 
+.about-simple-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 3.75rem);
+}
+
 .about-simple-copy {
-  max-width: 44rem;
+  max-width: 38rem;
+}
+
+.about-desk-figure {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+}
+
+.about-desk-figure img {
+  display: block;
+  width: min(100%, 620px);
+  height: auto;
+  max-height: 76svh;
+  object-fit: contain;
+  transform: scale(1.08);
+  transform-origin: center center;
+  user-select: none;
 }
 
 .about-eyebrow {
@@ -121,9 +155,9 @@
   gap: 10px;
   margin: 0 0 1rem;
   font-family: "IBM Plex Mono", var(--mono);
-  font-size: .74rem;
+  font-size: 0.74rem;
   font-weight: 500;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--about-muted);
 }
@@ -142,8 +176,8 @@
   font-family: "Instrument Serif", Georgia, serif;
   font-size: clamp(3.1rem, 5.8vw, 5.2rem);
   font-weight: 400;
-  line-height: .96;
-  letter-spacing: -.025em;
+  line-height: 0.96;
+  letter-spacing: -0.025em;
   color: var(--about-ink);
   filter: none;
   text-shadow: none;
@@ -182,10 +216,10 @@
   background: var(--about-ink);
   color: var(--about-bg);
   font-family: "Inter", var(--sans);
-  font-size: .9rem;
+  font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color .18s ease, color .18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .about-link-btn:hover {
@@ -206,6 +240,16 @@
 
   .about-tear-curtain {
     display: none;
+  }
+
+  .about-simple-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .about-desk-figure img {
+    width: min(100%, 380px);
+    transform: scale(1.04);
   }
 }
 

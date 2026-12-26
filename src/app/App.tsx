@@ -1,16 +1,22 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { About } from '@/features/about/About'
+import { GitHubActivity } from '@/features/activity/GitHubActivity'
 import { ContactFooter } from '@/features/contact/ContactFooter'
 import { Journey } from '@/features/journey/Journey'
 import { Experience } from '@/features/experience/Experience'
 import { Hero } from '@/features/hero/Hero'
 import { Navbar } from '@/components/layout/Navbar'
 import { Projects } from '@/features/projects/Projects'
-import { ProjectModal } from '@/features/projects/ProjectModal'
-import { ResumeModal } from '@/features/resume/ResumeModal'
 import { Skills } from '@/features/skills/Skills'
 import { PencilFilters } from '@/components/ui/PencilMark'
 import { PORTFOLIO, type Project } from '@/data/portfolio'
+
+const ProjectModal = lazy(() =>
+  import('@/features/projects/ProjectModal').then((module) => ({ default: module.ProjectModal })),
+)
+const ResumeModal = lazy(() =>
+  import('@/features/resume/ResumeModal').then((module) => ({ default: module.ResumeModal })),
+)
 
 const allProjects: readonly Project[] = PORTFOLIO.projects.items
 const publishedProjects: Project[] = PORTFOLIO.projects.items.filter((project) => !project.isPlaceholder)
@@ -23,12 +29,17 @@ function projectFromLocation() {
 export function App() {
   const [selectedProject, setSelectedProject] = useState(projectFromLocation)
   const [resumeOpen, setResumeOpen] = useState(false)
+  const [projectModalMounted, setProjectModalMounted] = useState(() => projectFromLocation() !== null)
+  const [resumeModalMounted, setResumeModalMounted] = useState(false)
 
   useEffect(() => {
     const syncProject = () => {
       const project = projectFromLocation()
       setSelectedProject(project)
-      if (project) setResumeOpen(false)
+      if (project) {
+        setProjectModalMounted(true)
+        setResumeOpen(false)
+      }
     }
 
     window.addEventListener('hashchange', syncProject)
@@ -40,6 +51,7 @@ export function App() {
   }, [])
 
   function openProject(project: Project) {
+    setProjectModalMounted(true)
     const link = '#case-study/' + project.id
     if (selectedProject) {
       history.replaceState(history.state, '', link)
@@ -61,27 +73,37 @@ export function App() {
     })
   }
 
+  function openResume() {
+    setResumeModalMounted(true)
+    setResumeOpen(true)
+  }
+
   return (
     <>
       <PencilFilters />
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <Navbar onOpenResume={() => setResumeOpen(true)} />
+      <Navbar onOpenResume={openResume} />
       <main id="main-content" className="portfolio-content" tabIndex={-1}>
         <Hero />
-        <About />
+        <About onOpenResume={openResume} />
         <Skills />
         <Projects projects={allProjects} onSelectProject={openProject} />
         <Experience />
         <Journey project={featuredProject} onSelectProject={openProject} />
+        <GitHubActivity />
       </main>
-      <ContactFooter onOpenResume={() => setResumeOpen(true)} />
-      <ProjectModal
-        project={selectedProject}
-        projects={[...allProjects]}
-        onClose={closeProject}
-        onSelectProject={openProject}
-      />
-      <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+      <ContactFooter onOpenResume={openResume} />
+      <Suspense fallback={null}>
+        {projectModalMounted && (
+          <ProjectModal
+            project={selectedProject}
+            projects={[...allProjects]}
+            onClose={closeProject}
+            onSelectProject={openProject}
+          />
+        )}
+        {resumeModalMounted && <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />}
+      </Suspense>
     </>
   )
 }
