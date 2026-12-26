@@ -1,0 +1,32 @@
+.portfolio-doodle-footer {
+  border-top: 1px solid rgba(23, 25, 22, 0.16);
+}
+
+.portfolio-doodle-footer .dcf-brandname {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.portfolio-doodle-footer .dcf-coltitle {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.portfolio-doodle-footer .dcf-link-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.portfolio-doodle-footer .dcf-bar {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+}
+
+.portfolio-doodle-footer .dcf-totop {
+  background: var(--surface-raised);
+  box-shadow: 2px 2px 0 rgba(23, 25, 22, 0.14);
+}

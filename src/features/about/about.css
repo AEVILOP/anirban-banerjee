@@ -1,0 +1,220 @@
+/* ============================================================================
+   About Me — Simple, Uncluttered Graphite on Sage Editorial Layout + Tear Reveal
+   Palette: #F2F4ED, #171917, #62665F, #292C28, #D0D4CA
+   ============================================================================ */
+
+.about-section {
+  --about-bg: #F2F4ED;
+  --about-ink: #171917;
+  --about-muted: #62665F;
+  --about-stroke: #292C28;
+  --about-border: #D0D4CA;
+
+  position: relative;
+  overflow-x: clip;
+  background-color: var(--about-bg);
+  color: var(--about-ink);
+  font-family: "Inter", var(--sans);
+  border-top: 1px solid var(--about-border);
+  border-bottom: 1px solid var(--about-border);
+}
+
+/* Extremely subtle paper texture */
+.about-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+.about-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+}
+
+/* ---------- Tear-Up Entrance Curtain ---------- */
+.about-tear-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tear-half {
+  position: absolute;
+  top: -2%;
+  bottom: -2%;
+  width: 54%;
+  will-change: transform;
+}
+
+.tear-half-left {
+  left: 0;
+}
+
+.tear-half-right {
+  right: 0;
+}
+
+.tear-sheet-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tear-sign-wrap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 120px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+.tear-sign-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tear-sign-pill {
+  position: relative;
+  padding: 5px 12px;
+  border: 1px solid var(--about-stroke);
+  background: var(--about-bg);
+  color: var(--about-ink);
+  font-family: "IBM Plex Mono", var(--mono);
+  font-size: .7rem;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+/* ---------- Clean Simple About Me Layout ---------- */
+.about-simple-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding-block: clamp(4.5rem, 8vw, 7rem);
+  will-change: transform, opacity;
+}
+
+.about-simple-copy {
+  max-width: 44rem;
+}
+
+.about-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 1rem;
+  font-family: "IBM Plex Mono", var(--mono);
+  font-size: .74rem;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--about-muted);
+}
+
+.about-eyebrow::before {
+  content: "";
+  width: 20px;
+  height: 1px;
+  background: var(--about-stroke);
+}
+
+/* Override global heading filter/dashed line cleanly inside #about */
+.about-section h2.about-heading {
+  display: block;
+  margin: 0 0 1.5rem;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(3.1rem, 5.8vw, 5.2rem);
+  font-weight: 400;
+  line-height: .96;
+  letter-spacing: -.025em;
+  color: var(--about-ink);
+  filter: none;
+  text-shadow: none;
+}
+
+.about-section h2.about-heading::after {
+  content: none;
+}
+
+.about-p {
+  max-width: 48ch;
+  margin: 0 0 1.15rem;
+  font-family: "Inter", var(--sans);
+  font-size: clamp(1rem, 1.12vw, 1.08rem);
+  font-weight: 400;
+  line-height: 1.72;
+  color: var(--about-muted);
+}
+
+.about-p:first-of-type {
+  color: var(--about-ink);
+}
+
+.about-actions {
+  margin-top: 1.75rem;
+}
+
+.about-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--about-ink);
+  border-radius: 2px;
+  background: var(--about-ink);
+  color: var(--about-bg);
+  font-family: "Inter", var(--sans);
+  font-size: .9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.about-link-btn:hover {
+  background: transparent;
+  color: var(--about-ink);
+}
+
+.about-link-btn:focus-visible {
+  outline: 2px solid var(--about-ink);
+  outline-offset: 4px;
+}
+
+/* ---------- Mobile (< 768px): Simple Single-Column ---------- */
+@media (max-width: 767px) {
+  .about-stage {
+    min-height: 0;
+  }
+
+  .about-tear-curtain {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-tear-curtain {
+    display: none;
+  }
+
+  .about-link-btn {
+    transition: none;
+  }
+}

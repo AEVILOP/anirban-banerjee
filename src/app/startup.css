@@ -1,0 +1,10 @@
+.portfolio-startup { min-height: 100svh; background: var(--surface); }
+.portfolio-startup .portfolio-opening {
+  --color-ea-page: var(--text);
+  --color-ea-accent: var(--ink);
+  --color-ea-ink: var(--surface);
+  --font-ea-display: var(--display);
+  --ea-w: min(100% - 36px, 78rem);
+  background: var(--surface);
+}
+.portfolio-opening .ea-splash-name { width: min(86%, 42rem); }

@@ -1,0 +1,233 @@
+.projects-section {
+  --heading-underline: var(--pencil-terracotta);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: calc(100svh - var(--nav-height));
+  padding-block: clamp(22px, 3vw, 40px) clamp(12px, 1.8vw, 24px);
+  overflow-x: clip;
+  border-top: 1px solid rgba(23, 25, 22, 0.14);
+  background: var(--surface);
+}
+
+/* Hand-drawn graphite sketch lines spanning the background canvas */
+.projects-bg-sketch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--ink);
+}
+
+.projects-section .container,
+.projects-folder-stage {
+  position: relative;
+  z-index: 1;
+}
+
+.projects-section .section-heading {
+  margin-bottom: clamp(8px, 1.4vw, 18px);
+}
+
+/* Full-width transparent folder stage so background sketch lines show through cleanly */
+.projects-folder-stage {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.projects-section .projects-folder-stage.ffl-root {
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+.projects-section .ffl-glow {
+  background: radial-gradient(56% 48% at 50% 47%, rgba(23, 25, 22, 0.045), transparent 72%);
+}
+
+.projects-section .ffl-back {
+  border-radius: 2px 8px 8px 2px;
+  background: linear-gradient(180deg, #252823, #171916 42%, #111310 78%, #1e211c);
+  box-shadow:
+    inset 0 0 0 1px rgba(246, 248, 244, 0.16),
+    0 28px 54px -26px rgba(23, 25, 22, 0.46);
+}
+
+.projects-section .ffl-tab {
+  border-radius: 0 5px 5px 0;
+  background: linear-gradient(180deg, #2c3029, #191b18);
+  box-shadow: inset -1px 0 0 rgba(246, 248, 244, 0.22);
+}
+
+.projects-section .ffl-paper {
+  background: linear-gradient(180deg, #F6F8F4, #E6EBE1);
+  box-shadow:
+    0 0 0 1px rgba(23, 25, 22, 0.16),
+    0 6px 14px -8px rgba(23, 25, 22, 0.28);
+}
+
+.projects-section .ffl-ruled:after {
+  background: repeating-linear-gradient(180deg, transparent 0 3.2%, rgba(23, 25, 22, 0.1) 3.2% 3.5%);
+}
+
+.projects-section .ffl-open .ffl-sheet {
+  cursor: pointer;
+}
+
+.projects-section .ffl-in {
+  background: var(--ffl-paper);
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px rgba(23, 25, 22, 0.22),
+    0 10px 24px -12px rgba(23, 25, 22, 0.28);
+}
+
+.projects-section .ffl-photo {
+  background: #1F231E;
+  border: 1px solid rgba(23, 25, 22, 0.12);
+}
+
+.projects-section .ffl-photo img {
+  filter: grayscale(100%) contrast(1.06);
+  transition:
+    filter 0.35s ease,
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.projects-section .ffl-open .ffl-sheet:hover .ffl-photo img {
+  filter: grayscale(30%) contrast(1.05);
+  transform: scale(1.03);
+}
+
+.projects-section .ffl-cap {
+  color: var(--ink);
+}
+
+.projects-section .ffl-name {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.projects-section .ffl-code {
+  font-family: var(--mono);
+  color: var(--muted);
+  letter-spacing: 0.12em;
+}
+
+.projects-section .ffl-det {
+  font-family: var(--sans);
+  color: var(--muted);
+}
+
+.projects-section .ffl-open .ffl-sheet:hover .ffl-in {
+  transform: translateY(-8px);
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    0 22px 38px -14px rgba(23, 25, 22, 0.36);
+}
+
+.projects-section .ffl-cover {
+  border-radius: 2px 8px 8px 2px;
+  background:
+    linear-gradient(90deg, rgba(246, 248, 244, 0.08), transparent 9%, transparent 93%, rgba(246, 248, 244, 0.06)),
+    linear-gradient(
+      180deg,
+      rgba(45, 49, 43, 0.84),
+      rgba(27, 30, 26, 0.92) 22%,
+      rgba(20, 22, 19, 0.95) 60%,
+      rgba(30, 33, 28, 0.9)
+    );
+  -webkit-backdrop-filter: blur(7px) saturate(0.85);
+  backdrop-filter: blur(7px) saturate(0.85);
+  box-shadow:
+    inset 0 0 0 1px rgba(246, 248, 244, 0.22),
+    inset 0 0 40px rgba(23, 25, 22, 0.3);
+}
+
+.projects-section .ffl-sheen {
+  background:
+    linear-gradient(100deg, transparent 22%, rgba(246, 248, 244, var(--ffl-fl)) 50%, transparent 78%),
+    radial-gradient(
+      60% 46% at var(--ffl-lx) var(--ffl-ly),
+      rgba(246, 248, 244, 0.16),
+      rgba(246, 248, 244, 0.04) 46%,
+      transparent 70%
+    );
+}
+
+.projects-section .ffl-head {
+  font-family: var(--mono);
+  color: rgba(239, 242, 236, 0.78);
+}
+
+.projects-section .ffl-title {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #F6F8F4;
+}
+
+.projects-section .ffl-foot p {
+  font-family: var(--mono);
+  color: rgba(239, 242, 236, 0.72);
+}
+
+.projects-section .ffl-spine {
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(
+    90deg,
+    #EFF2EC,
+    #D5DCD0 30%,
+    #F6F8F4 34%,
+    #B8C0B4 63%,
+    #E6EBE1 67%,
+    #929A8E
+  );
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.7),
+    -8px 0 22px -12px rgba(23, 25, 22, 0.28);
+}
+
+.projects-section .ffl-pclip {
+  filter: drop-shadow(0 2px 2px rgba(23, 25, 22, 0.35));
+}
+
+.projects-section .ffl-bclip {
+  filter: drop-shadow(0 5px 7px rgba(23, 25, 22, 0.32));
+}
+
+.projects-section .ffl-hint {
+  color: var(--muted);
+  font-family: var(--mono);
+  letter-spacing: 0.2em;
+  border: 1px solid rgba(23, 25, 22, 0.24);
+  background: var(--surface-raised);
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 rgba(23, 25, 22, 0.12);
+}
+
+.projects-section .ffl-hint:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: var(--surface-2);
+}
+
+.projects-section .ffl-hint:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.projects-section .ffl-hint i {
+  background: var(--pencil-terracotta);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-section .ffl-photo img {
+    transition: none;
+  }
+}
