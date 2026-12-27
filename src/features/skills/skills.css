@@ -108,7 +108,6 @@
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--ink);
-  filter: url(#graphite-heading);
 }
 
 .stack-row-pill {
@@ -122,14 +121,6 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   box-shadow: 2px 2px 0 rgba(23, 25, 22, 0.16);
-}
-
-.stack-row-count {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 .stack-active-meta[data-row='0'] { --row-underline: var(--pencil-cobalt); }
@@ -301,8 +292,23 @@
 .stack-section [data-shadow] { opacity: 0.14 !important; }
 
 @media (max-width: 650px) {
+  .stack-pin-shell {
+    padding-block: 14px 12px;
+  }
+
+  .stack-header {
+    gap: 0.7rem;
+    margin-bottom: 0.85rem;
+  }
+
   .stack-fixed-rail-cap {
     display: none;
+  }
+
+  .stack-row-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
   }
 
   .stack-step-btn {

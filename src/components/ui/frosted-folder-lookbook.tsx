@@ -109,7 +109,7 @@ function layoutFor(W: number, H: number, n: number) {
     120,
     Math.round(
       compact
-        ? Math.min(areaH / 1.14, (W - g * 2) / 1.1 / ASPECT)
+        ? Math.min(areaH / 1.14, (W - g * 2) / 1.26 / ASPECT)
         : Math.min(areaH / 1.3, H * 0.66, (W / 2 - g) / 1.23 / ASPECT),
     ),
   )

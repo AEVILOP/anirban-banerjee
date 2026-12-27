@@ -14,7 +14,6 @@ interface JourneyRoadProps {
  */
 export function JourneyRoad({ kind, accent, caption }: JourneyRoadProps) {
   const uid = useId().replace(/:/g, '')
-  const wobbleId = `sketch-wobble-${uid}`
   const hatchId = `sketch-hatch-${uid}`
 
   return (
@@ -26,10 +25,6 @@ export function JourneyRoad({ kind, accent, caption }: JourneyRoadProps) {
         aria-label={caption}
       >
         <defs>
-          <filter id={wobbleId} x="-6%" y="-6%" width="112%" height="112%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="2" seed="11" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.55" xChannelSelector="R" yChannelSelector="G" />
-          </filter>
           <pattern id={hatchId} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
             <line x1="0" y1="0" x2="0" y2="7" stroke={accent} strokeWidth="1" strokeOpacity="0.28" />
           </pattern>
@@ -45,7 +40,7 @@ export function JourneyRoad({ kind, accent, caption }: JourneyRoadProps) {
           ))}
         </g>
 
-        <g filter={`url(#${wobbleId})`} strokeLinecap="round" strokeLinejoin="round">
+        <g strokeLinecap="round" strokeLinejoin="round">
           {kind === 'profile' && (
             <g>
               {/* Request -> API -> DB trace notebook doodle */}

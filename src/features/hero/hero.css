@@ -57,6 +57,11 @@
   line-height: .88;
 }
 
+.portfolio-editorial .ea-letter-mask {
+  overflow: visible;
+  clip-path: none;
+}
+
 .portfolio-editorial .ea-name-first,
 .portfolio-editorial .ea-name-last {
   position: static;
@@ -77,16 +82,14 @@
   );
   -webkit-background-clip: text;
   background-clip: text;
-  filter: url(#graphite-stroke);
 }
 
 .portfolio-editorial .ea-name-last {
   color: var(--ink);
   text-shadow: 2px 2px 0 rgba(23, 25, 22, 0.14);
-  filter: url(#graphite-heading);
 }
 .portfolio-editorial .ea-name-first.ea-ink-first,
-.portfolio-editorial .ea-name-last.ea-ink-last { color: var(--ink); filter: url(#graphite-heading); }
+.portfolio-editorial .ea-name-last.ea-ink-last { color: var(--ink); }
 
 .portfolio-editorial .ea-intro,
 .portfolio-editorial .ea-book {
@@ -103,7 +106,6 @@
   font-style: italic;
   letter-spacing: -.018em;
   color: var(--ink);
-  filter: url(#graphite-heading);
 }
 
 .hero-headline-underline {

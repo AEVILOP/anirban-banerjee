@@ -1,0 +1,17 @@
+.cs-stage {
+  min-height: calc(100svh - var(--nav-height));
+  display: grid;
+  place-items: center;
+  padding-inline: clamp(16px, 5vw, 64px);
+  padding-bottom: clamp(24px, 5vh, 48px);
+  background: var(--surface);
+  overflow-x: clip;
+}
+
+.cs-svg {
+  display: block;
+  width: min(92vw, 1180px);
+  height: auto;
+  overflow: visible;
+  user-select: none;
+}

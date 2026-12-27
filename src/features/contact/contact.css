@@ -1,5 +1,54 @@
+.footer-reveal-spacer {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  pointer-events: none;
+  background: transparent;
+}
+
+.footer-reveal-fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 100%;
+}
+
+.footer-reveal-static {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
 .portfolio-doodle-footer {
   border-top: 1px solid rgba(23, 25, 22, 0.16);
+}
+
+.portfolio-doodle-footer .dcf-top {
+  padding-top: clamp(16px, 2.2vw, 26px);
+  row-gap: 8px;
+}
+
+.portfolio-doodle-footer .dcf-world {
+  padding-top: clamp(8px, 1.4vw, 16px);
+}
+
+.portfolio-doodle-footer .dcf-stage {
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.portfolio-doodle-footer .dcf-cta {
+  gap: 12px;
+  padding: clamp(10px, 1.6vw, 16px) 0 clamp(12px, 2vw, 18px);
+}
+
+.portfolio-doodle-footer .dcf-bar {
+  padding: 12px var(--dcf-pad) 16px;
+  font-family: var(--mono);
+  font-size: 0.76rem;
 }
 
 .portfolio-doodle-footer .dcf-brandname {
@@ -21,12 +70,31 @@
   height: 15px;
 }
 
-.portfolio-doodle-footer .dcf-bar {
-  font-family: var(--mono);
-  font-size: 0.76rem;
-}
-
 .portfolio-doodle-footer .dcf-totop {
   background: var(--surface-raised);
   box-shadow: 2px 2px 0 rgba(23, 25, 22, 0.14);
+}
+
+@media (max-width: 860px) {
+  .portfolio-doodle-footer {
+    min-height: 460px !important;
+  }
+
+  .portfolio-doodle-footer .dcf-top {
+    padding-top: 18px;
+    row-gap: 8px;
+  }
+
+  .portfolio-doodle-footer .dcf-world {
+    padding-top: 10px;
+  }
+
+  .portfolio-doodle-footer .dcf-cta {
+    gap: 12px;
+    padding: 10px 0 14px;
+  }
+
+  .portfolio-doodle-footer .dcf-bar {
+    padding-block: 10px 14px;
+  }
 }

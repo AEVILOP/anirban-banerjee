@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, prefersReducedMotion } from '@/lib/gsap'
+import { alignScrollPosition, isProgrammaticScroll } from '@/lib/smoothScroll'
 import { PORTFOLIO, type SkillCategory, type SkillItem } from '@/data/portfolio'
 import { badgePalette } from './badgePalette'
 import TeamLanyardRail, { type LanyardMember } from '@/components/ui/team-lanyard-rail'
@@ -81,33 +82,88 @@ const STACK_ROWS: StackRowConfig[] = [
 ]
 
 const MAX_RAIL_ITEMS = Math.max(...STACK_ROWS.map((row) => row.items.length))
-
-// ScrollTrigger progress targets where each skill group rests centered on the fixed rail
-const STOP_PROGRESS = [0, 0.34, 0.68, 1] as const
-
-const SEGMENTS: ReadonlyArray<{ start: number; end: number }> = [
-  { start: 0.06, end: 0.30 }, // Frontend -> Backend
-  { start: 0.38, end: 0.62 }, // Backend -> Databases
-  { start: 0.72, end: 0.94 }, // Databases -> Tools & Foundations
-]
-
-function smoothStep01(t: number): number {
-  const c = Math.max(0, Math.min(1, t))
-  return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2
-}
+const LAST_STEP = STACK_ROWS.length - 1
 
 export function Skills() {
   const sectionRef = useRef<HTMLElement>(null)
   const pinRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<ScrollTrigger | null>(null)
+  const layersRef = useRef<HTMLElement[]>([])
+
   const activeIndexRef = useRef(0)
+  const lockedRef = useRef(false)
+  const cooldownUntilRef = useRef(0)
+  const aligningUntilRef = useRef(0)
+  const exitingUntilRef = useRef(0)
+  const lastImpulseTimeRef = useRef(0)
+  const lastImpulseDeltaRef = useRef(0)
 
   const [activeIndex, setActiveIndex] = useState(0)
+
+  const transitionToIndex = useCallback((nextIdx: number, directionOverride?: 1 | -1) => {
+    const clamped = Math.max(0, Math.min(LAST_STEP, nextIdx))
+    const prevIdx = activeIndexRef.current
+    if (clamped === prevIdx) return
+
+    activeIndexRef.current = clamped
+    setActiveIndex(clamped)
+
+    const layers = layersRef.current
+    const prevEl = layers[prevIdx]
+    const nextEl = layers[clamped]
+    if (!prevEl || !nextEl) return
+
+    const dir = directionOverride ?? (clamped > prevIdx ? 1 : -1)
+
+    if (prefersReducedMotion()) {
+      layers.forEach((layer, i) => {
+        gsap.set(layer, { xPercent: 0, opacity: i === clamped ? 1 : 0 })
+      })
+      return
+    }
+
+    gsap.killTweensOf([prevEl, nextEl])
+    gsap.fromTo(
+      prevEl,
+      { xPercent: 0, opacity: 1 },
+      {
+        xPercent: -102 * dir,
+        opacity: 0,
+        duration: 0.95,
+        ease: 'power2.inOut',
+        overwrite: true,
+      },
+    )
+    gsap.fromTo(
+      nextEl,
+      { xPercent: 102 * dir, opacity: 0 },
+      {
+        xPercent: 0,
+        opacity: 1,
+        duration: 1.05,
+        ease: 'power2.out',
+        overwrite: true,
+      },
+    )
+  }, [])
 
   useLayoutEffect(() => {
     const section = sectionRef.current
     const pinEl = pinRef.current
-    if (!section || !pinEl || prefersReducedMotion()) return
+    if (!section || !pinEl) return
+
+    const layers = gsap.utils.toArray<HTMLElement>('.stack-rail-layer', pinEl)
+    layersRef.current = layers
+
+    layers.forEach((layer, i) => {
+      gsap.set(layer, {
+        xPercent: i === activeIndexRef.current ? 0 : 102,
+        opacity: i === activeIndexRef.current ? 1 : 0,
+        force3D: true,
+      })
+    })
+
+    if (prefersReducedMotion()) return
 
     const ctx = gsap.context(() => {
       gsap.from('#skills-heading, .stack-stage-nav', {
@@ -124,85 +180,158 @@ export function Skills() {
         },
       })
 
-      const layers = gsap.utils.toArray<HTMLElement>('.stack-rail-layer', pinEl)
-      if (layers.length < 2) return
-
-      const applyProgress = (p: number) => {
-        for (let i = 0; i < layers.length; i++) {
-          let x = 0
-          let op = 1
-
-          const prev = i > 0 ? SEGMENTS[i - 1] : null
-          const next = i < SEGMENTS.length ? SEGMENTS[i] : null
-
-          if (prev && p < prev.start) {
-            x = 104
-            op = 0
-          } else if (prev && p < prev.end) {
-            const k = smoothStep01((p - prev.start) / (prev.end - prev.start))
-            x = 104 * (1 - k)
-            op = k
-          } else if (next && p > next.end) {
-            x = -104
-            op = 0
-          } else if (next && p > next.start) {
-            const k = smoothStep01((p - next.start) / (next.end - next.start))
-            x = -104 * k
-            op = 1 - k
-          }
-
-          layers[i].style.transform = `translate3d(${x.toFixed(2)}%, 0, 0)`
-          layers[i].style.opacity = op.toFixed(3)
-        }
-
-        const active = p < 0.18 ? 0 : p < 0.50 ? 1 : p < 0.83 ? 2 : 3
-        if (active !== activeIndexRef.current) {
-          activeIndexRef.current = active
-          setActiveIndex(active)
-        }
+      const pinCenter = () => {
+        const st = triggerRef.current
+        if (!st) return 0
+        return st.start + (st.end - st.start) * 0.5
       }
 
-      const proxy = { p: 0 }
-      applyProgress(0)
+      const engageLock = (entryStep: number) => {
+        const now = performance.now()
+        if (isProgrammaticScroll() || now < exitingUntilRef.current) return
+        if (activeIndexRef.current !== entryStep) {
+          transitionToIndex(entryStep, entryStep > activeIndexRef.current ? 1 : -1)
+        }
+        lockedRef.current = true
+        aligningUntilRef.current = now + 480
+        cooldownUntilRef.current = now + 600
+        alignScrollPosition(pinCenter(), { duration: 0.36, lock: true })
+      }
 
       triggerRef.current = ScrollTrigger.create({
         trigger: pinEl,
         start: 'top top+=72',
-        end: '+=320%',
+        end: '+=85%',
         pin: true,
         pinSpacing: true,
         anticipatePin: 1,
         invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          gsap.to(proxy, {
-            p: self.progress,
-            duration: 0.28,
-            ease: 'power2.out',
-            overwrite: 'auto',
-            onUpdate: () => applyProgress(proxy.p),
-          })
+        onEnter: () => engageLock(0),
+        onEnterBack: () => engageLock(LAST_STEP),
+        onLeave: () => {
+          if (performance.now() < aligningUntilRef.current) return
+          lockedRef.current = false
+        },
+        onLeaveBack: () => {
+          if (performance.now() < aligningUntilRef.current) return
+          lockedRef.current = false
         },
       })
     }, sectionRef)
+
+    const releaseAndExit = (dir: 1 | -1) => {
+      const st = triggerRef.current
+      lockedRef.current = false
+      exitingUntilRef.current = performance.now() + 720
+      cooldownUntilRef.current = performance.now() + 400
+      if (!st) return
+      const exitTarget = dir > 0 ? st.end + 28 : Math.max(0, st.start - 28)
+      alignScrollPosition(exitTarget, { duration: 0.44 })
+    }
+
+    const handleStepImpulse = (dir: 1 | -1, absDelta: number, now: number) => {
+      const sinceLast = now - lastImpulseTimeRef.current
+      const prevDelta = lastImpulseDeltaRef.current
+      lastImpulseTimeRef.current = now
+      lastImpulseDeltaRef.current = absDelta
+
+      // One fast wheel flick or momentum tail counts strictly as ONE step
+      if (now < cooldownUntilRef.current) return
+      if (sinceLast < 110 && absDelta <= prevDelta * 1.45) return
+
+      const current = activeIndexRef.current
+      if (dir > 0) {
+        if (current < LAST_STEP) {
+          cooldownUntilRef.current = now + 1080
+          transitionToIndex(current + 1, 1)
+          alignScrollPosition(triggerRef.current ? triggerRef.current.start + (triggerRef.current.end - triggerRef.current.start) * 0.5 : window.scrollY, {
+            duration: 0.2,
+            lock: true,
+          })
+        } else {
+          releaseAndExit(1)
+        }
+      } else {
+        if (current > 0) {
+          cooldownUntilRef.current = now + 1080
+          transitionToIndex(current - 1, -1)
+          alignScrollPosition(triggerRef.current ? triggerRef.current.start + (triggerRef.current.end - triggerRef.current.start) * 0.5 : window.scrollY, {
+            duration: 0.2,
+            lock: true,
+          })
+        } else {
+          releaseAndExit(-1)
+        }
+      }
+    }
+
+    const onWheel = (event: WheelEvent) => {
+      if (!lockedRef.current) return
+      const now = performance.now()
+      const st = triggerRef.current
+      if (!st || (!st.isActive && now >= aligningUntilRef.current)) {
+        lockedRef.current = false
+        return
+      }
+      if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) return
+      if (Math.abs(event.deltaY) < 3) return
+
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      handleStepImpulse(event.deltaY > 0 ? 1 : -1, Math.abs(event.deltaY), now)
+    }
+
+    let touchStartX = 0
+    let touchStartY = 0
+    let touchHandled = false
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (!lockedRef.current || event.touches.length !== 1) return
+      touchStartX = event.touches[0].clientX
+      touchStartY = event.touches[0].clientY
+      touchHandled = false
+    }
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (!lockedRef.current || event.touches.length !== 1) return
+      const dx = touchStartX - event.touches[0].clientX
+      const dy = touchStartY - event.touches[0].clientY
+      if (Math.abs(dy) <= Math.abs(dx) || Math.abs(dy) < 20) return
+
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      if (!touchHandled) {
+        touchHandled = true
+        handleStepImpulse(dy > 0 ? 1 : -1, Math.abs(dy), performance.now())
+      }
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: false, capture: true })
+    window.addEventListener('touchstart', onTouchStart, { passive: true, capture: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: false, capture: true })
 
     const rafId = requestAnimationFrame(() => ScrollTrigger.refresh())
 
     return () => {
       cancelAnimationFrame(rafId)
+      window.removeEventListener('wheel', onWheel, { capture: true })
+      window.removeEventListener('touchstart', onTouchStart, { capture: true })
+      window.removeEventListener('touchmove', onTouchMove, { capture: true })
+      lockedRef.current = false
       triggerRef.current = null
       ctx.revert()
     }
-  }, [])
+  }, [transitionToIndex])
 
   function jumpToRow(index: number) {
+    const clamped = Math.max(0, Math.min(LAST_STEP, index))
+    cooldownUntilRef.current = performance.now() + 950
+    transitionToIndex(clamped)
     const st = triggerRef.current
-    if (!st || prefersReducedMotion()) {
-      activeIndexRef.current = index
-      setActiveIndex(index)
-      return
+    if (st && !prefersReducedMotion()) {
+      lockedRef.current = true
+      alignScrollPosition(st.start + (st.end - st.start) * 0.5, { duration: 0.42, lock: true })
     }
-    const targetScroll = st.start + (st.end - st.start) * STOP_PROGRESS[index]
-    window.scrollTo({ top: targetScroll, behavior: 'smooth' })
   }
 
   const currentRow = STACK_ROWS[activeIndex] ?? STACK_ROWS[0]
@@ -218,12 +347,9 @@ export function Skills() {
       <div ref={pinRef} className="stack-pin-shell">
         <div className="container">
           <header className="stack-header">
-            <div>
-              <p className="eyebrow section-label">Technical Arsenal</p>
-              <h2 id="skills-heading">
-                Tech stack<span aria-hidden="true">.</span>
-              </h2>
-            </div>
+            <h2 id="skills-heading">
+              Tech stack<span aria-hidden="true">.</span>
+            </h2>
 
             <div className="stack-stage-nav" role="group" aria-label="Skill categories">
               {STACK_ROWS.map((row, idx) => (
@@ -252,7 +378,6 @@ export function Skills() {
                 </h3>
                 {currentRow.featured && <span className="stack-row-pill">Primary focus</span>}
               </div>
-              <span className="stack-row-count">{currentRow.items.length} skills · Scroll to swap</span>
             </div>
 
             <div className="stack-row-rule" aria-hidden="true" />

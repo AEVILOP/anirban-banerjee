@@ -15,16 +15,7 @@
   --heading-underline: var(--pencil-indigo);
 }
 
-.journey-head-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 2rem;
-}
-
 .journey-opening h2 {
-  margin-top: 7px;
   font-size: clamp(2.6rem, 5.6vw, 5.1rem);
   font-weight: 800;
   line-height: 0.98;
@@ -32,57 +23,6 @@
 }
 .journey-opening h2 span {
   color: var(--ink);
-}
-
-.journey-subtitle {
-  max-width: 38ch;
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-
-.journey-chapter-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: clamp(1.2rem, 2.2vw, 1.75rem);
-}
-
-.journey-chapter-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 11px;
-  border: 1.25px solid rgba(23, 25, 22, 0.34);
-  border-radius: 2px;
-  background: var(--surface-raised);
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  transition: background-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
-}
-
-.journey-chapter-btn:hover {
-  transform: translateY(-1px);
-  background: var(--surface);
-  border-color: var(--ink);
-  box-shadow: 3px 3px 0 var(--card-swatch, var(--ink));
-}
-
-.journey-swatch-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 1px;
-  background: var(--card-swatch, var(--ink));
-  border: 1px solid #171916;
-}
-
-.journey-chapter-num {
-  color: var(--muted);
-  font-weight: 600;
 }
 
 /* Stacking Cards Shell — flat solid colors */
@@ -259,12 +199,6 @@
 }
 
 @media (max-width: 650px) {
-  .journey-chapter-btn {
-    min-height: 34px;
-    padding: 0 9px;
-    font-size: 0.68rem;
-  }
-
   .journey-stack-card {
     padding: 1.15rem;
   }

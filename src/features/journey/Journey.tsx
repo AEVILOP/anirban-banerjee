@@ -134,16 +134,14 @@ function chaptersFor(project: Project | undefined, onSelect: (project: Project) 
 export function Journey({ project, onSelectProject }: { project?: Project; onSelectProject: (project: Project) => void }) {
   const chapters = chaptersFor(project, onSelectProject)
   const sectionRef = useRef<HTMLElement>(null)
-  const stackListRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
     if (!sectionRef.current || prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('#journey-heading, .journey-subtitle, .journey-chapter-nav button', {
+      gsap.from('#journey-heading', {
         y: 20,
         opacity: 0,
         duration: 0.65,
-        stagger: 0.05,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
@@ -156,24 +154,6 @@ export function Journey({ project, onSelectProject }: { project?: Project; onSel
     return () => ctx.revert()
   }, [])
 
-  const scrollToCard = (idx: number, id: string) => {
-    const list = stackListRef.current
-    const el = document.getElementById('journey-' + id)
-    if (!el) return
-    if (window.matchMedia('(max-width: 900px)').matches || !list) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 82
-      window.scrollTo({ top, behavior: 'smooth' })
-      return
-    }
-    const innerList = list.querySelector<HTMLElement>('.journey-stack-list') ?? list
-    const items = innerList.querySelectorAll<HTMLElement>('.journey-stack-item')
-    const itemH = items[0]?.offsetHeight ?? el.offsetHeight
-    const rowGap = Number.parseFloat(getComputedStyle(innerList).rowGap || '0') || 0
-    const listTop = innerList.getBoundingClientRect().top + window.scrollY
-    const targetTop = Math.round(listTop + idx * (itemH + rowGap) - (86 + idx * 14))
-    window.scrollTo({ top: targetTop, behavior: 'smooth' })
-  }
-
   return (
     <section
       ref={sectionRef}
@@ -183,36 +163,12 @@ export function Journey({ project, onSelectProject }: { project?: Project; onSel
       tabIndex={-1}
     >
       <header className="container journey-opening">
-        <div className="journey-head-row">
-          <div>
-            <p className="eyebrow section-label">05 / Engineering Logbook</p>
-            <h2 id="journey-heading">
-              My journey<span aria-hidden="true">.</span>
-            </h2>
-          </div>
-          <p className="journey-subtitle">
-            Stacked chapters in solid sketchbook colors — scroll through the deck or jump straight to a section.
-          </p>
-        </div>
-
-        <nav className="journey-chapter-nav" aria-label="Journey chapters">
-          {chapters.map((chapter, idx) => (
-            <button
-              key={chapter.id}
-              type="button"
-              className="journey-chapter-btn"
-              style={{ '--card-swatch': chapter.palette.bg } as React.CSSProperties}
-              onClick={() => scrollToCard(idx, chapter.id)}
-            >
-              <span className="journey-swatch-dot" aria-hidden="true" />
-              <span className="journey-chapter-num">0{idx + 1}</span>
-              <span>{chapter.label}</span>
-            </button>
-          ))}
-        </nav>
+        <h2 id="journey-heading">
+          My journey<span aria-hidden="true">.</span>
+        </h2>
       </header>
 
-      <div ref={stackListRef} className="container journey-stack-shell">
+      <div className="container journey-stack-shell">
         <StackingCards
           totalCards={chapters.length}
           scaleMultiplier={0.025}

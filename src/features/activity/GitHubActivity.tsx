@@ -1,6 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
-import { GithubIcon } from '@/components/ui/BrandIcons'
 import ContributionSkyline, { type ContributionDay } from '@/components/ui/contribution-skyline'
 import { gsap, prefersReducedMotion } from '@/lib/gsap'
 import { PORTFOLIO } from '@/data/portfolio'
@@ -28,7 +26,6 @@ export function GitHubActivity() {
   const username = !github.isPlaceholder ? extractGitHubUsername(github.href) : null
 
   const [contributions, setContributions] = useState<ContributionDay[] | undefined>(undefined)
-  const [liveLoaded, setLiveLoaded] = useState(false)
 
   useEffect(() => {
     if (!username) return
@@ -46,7 +43,6 @@ export function GitHubActivity() {
           .map((item) => ({ date: item.date, count: item.count }))
         if (normalized.length > 0) {
           setContributions(normalized)
-          setLiveLoaded(true)
         }
       })
       .catch(() => {
@@ -61,11 +57,10 @@ export function GitHubActivity() {
     if (!section || prefersReducedMotion()) return
 
     const ctx = gsap.context(() => {
-      gsap.from('.activity-head-item, .activity-card-wrap', {
+      gsap.from('.activity-card-wrap', {
         y: 22,
         opacity: 0,
         duration: 0.72,
-        stagger: 0.09,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
@@ -84,35 +79,10 @@ export function GitHubActivity() {
       ref={sectionRef}
       id="activity"
       className="site-section activity-section"
-      aria-labelledby="activity-heading"
+      aria-label="GitHub contribution activity"
       tabIndex={-1}
     >
       <div className="container">
-        <header className="activity-header">
-          <div className="activity-head-item">
-            <p className="eyebrow section-label">06 / Code Cadence</p>
-            <h2 id="activity-heading">
-              Contribution skyline<span aria-hidden="true">.</span>
-            </h2>
-          </div>
-
-          <div className="activity-head-item activity-meta-block">
-            <p className="activity-subtitle">
-              A year of commit rhythm — toggle between the 3D isometric skyline and the flat heat map, or drag to orbit.
-            </p>
-            <a
-              className="activity-gh-link"
-              href={github.href}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <GithubIcon width={15} height={15} />
-              <span>{username ? `@${username}` : github.handle}</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-          </div>
-        </header>
-
         <div className="activity-card-wrap">
           <ContributionSkyline
             data={contributions}
@@ -122,11 +92,6 @@ export function GitHubActivity() {
             unit="commit"
             className="activity-skyline-root"
           />
-          <p className="activity-source-note">
-            {liveLoaded && username
-              ? `Synced live from github.com/${username}`
-              : 'Sample activity preview — updates automatically with your live GitHub contributions once your username is added.'}
-          </p>
         </div>
       </div>
     </section>

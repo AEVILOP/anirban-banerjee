@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { gsap, prefersReducedMotion } from '@/lib/gsap'
+import { scrollToTarget } from '@/lib/smoothScroll'
 import { PORTFOLIO } from '@/data/portfolio'
 import { Elias } from '@/components/ui/elias-author-hero'
 import { PencilUnderline } from '@/components/ui/PencilMark'
@@ -10,45 +11,41 @@ import './hero.css'
 const { profile } = PORTFOLIO
 const [first, ...surname] = profile.name.trim().split(/\s+/)
 
-export function Hero() {
+export function Hero({ introDelay = 0 }: { introDelay?: number }) {
   const scopeRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
     if (!scopeRef.current || prefersReducedMotion()) return
+    const mm = gsap.matchMedia()
     const ctx = gsap.context(() => {
-      gsap.from('.editorial-actions .button', {
-        y: 18,
-        opacity: 0,
-        duration: 0.72,
-        stagger: 0.1,
-        delay: 0.25,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      })
+      mm.add('(min-width: 901px)', () => {
+        gsap.to('.ea-figure', {
+          yPercent: -7,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: scopeRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        })
 
-      gsap.to('.ea-figure', {
-        yPercent: -7,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: scopeRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.6,
-        },
-      })
-
-      gsap.to('.ea-intro, .ea-feature', {
-        yPercent: -4,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: scopeRef.current,
-          start: '40% top',
-          end: 'bottom top',
-          scrub: 0.6,
-        },
+        gsap.to('.ea-intro, .ea-feature', {
+          yPercent: -4,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: scopeRef.current,
+            start: '40% top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        })
       })
     }, scopeRef)
-    return () => ctx.revert()
+    return () => {
+      mm.revert()
+      ctx.revert()
+    }
   }, [])
 
   return (
@@ -62,22 +59,42 @@ export function Hero() {
           description: '',
           actions: (
             <>
-              <PencilUnderline className="hero-headline-underline" delay={0.35} />
+              <PencilUnderline className="hero-headline-underline" delay={introDelay + 0.08} />
               <div className="editorial-actions">
-                <a className="button button-primary" href="#experience">
+                <a
+                  className="button button-primary"
+                  href="#experience"
+                  onClick={(event) => {
+                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                    event.preventDefault()
+                    scrollToTarget('#experience', { offset: -58 })
+                  }}
+                >
                   View experience <ArrowRight size={17} aria-hidden="true" />
                 </a>
-                <a className="button button-outline" href="#contact">Get in touch</a>
+                <a
+                  className="button button-outline"
+                  href="#contact"
+                  onClick={(event) => {
+                    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                    event.preventDefault()
+                    scrollToTarget('#contact', { offset: -58 })
+                  }}
+                >
+                  Get in touch
+                </a>
               </div>
             </>
           ),
         }}
         feature={<HeroPortraitSketch />}
         customCursor={false}
+        introMotion={false}
         splashMode="off"
         motion={{
-          delays: { first: 0, last: 0.08, intro: 0.05 },
-          spotlight: { radius: 118, readyAfter: 0.55 },
+          delays: { first: 0, last: 0, portrait: 0, intro: 0 },
+          letterStagger: 0,
+          spotlight: { radius: 118, readyAfter: 0 },
         }}
       />
     </div>

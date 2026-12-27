@@ -4,76 +4,6 @@
   overflow-x: clip;
 }
 
-.activity-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem 2.5rem;
-  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
-  --heading-underline: var(--pencil-forest);
-}
-
-.activity-header > .activity-head-item:first-child {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.activity-section h2 {
-  margin-top: 7px;
-  font-size: clamp(2.35rem, 4.4vw, 4rem);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-}
-
-.activity-section h2 span {
-  color: var(--ink);
-}
-
-.activity-meta-block {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-  max-width: 38ch;
-}
-
-.activity-subtitle {
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.55;
-}
-
-.activity-gh-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1.25px solid rgba(23, 25, 22, 0.36);
-  border-radius: 2px;
-  background: var(--surface-raised);
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.74rem;
-  font-weight: 500;
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.activity-gh-link:hover {
-  background: var(--surface-2);
-  border-color: var(--ink);
-  box-shadow: 3px 3px 0 rgba(23, 25, 22, 0.16);
-}
-
-.activity-gh-link svg {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-}
-
 .activity-card-wrap {
   --color-background: var(--surface-raised);
   --color-foreground: #171916;
@@ -99,12 +29,4 @@
 
 .activity-skyline-root h3::after {
   display: none;
-}
-
-.activity-source-note {
-  margin-top: 0.75rem;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--muted);
-  letter-spacing: 0.02em;
 }

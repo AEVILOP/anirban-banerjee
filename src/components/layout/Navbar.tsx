@@ -1,13 +1,20 @@
 import { animate, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { type PointerEvent as ReactPointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { gsap, prefersReducedMotion } from '@/lib/gsap'
 import { PORTFOLIO } from '@/data/portfolio'
+import { CheckerboardWordmark } from '@/components/ui/CheckerboardWordmark'
 
-const links = ['#about', '#skills', '#projects', '#experience', '#journey', '#contact'].map((href) => ({
-  href,
-  label: PORTFOLIO.nav.find((item) => item.href === href)?.label ?? href.slice(1),
-}))
+type NavRoute = '/' | '/projects' | '/contact' | '/beyond-code'
+
+const links: Array<{
+  href: NavRoute
+  label: string
+}> = [
+  { href: '/', label: 'Home' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/contact', label: 'Contact' },
+  { href: '/beyond-code', label: 'Beyond Code' },
+]
 
 interface Box {
   left: number
@@ -178,8 +185,18 @@ function buildSnakeTransition(from: Box | null, to: Box | null): {
   return { fullD: '', fromD: '', bridgeEndD: '', mode: 'exit' }
 }
 
-export function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
-  const [active, setActive] = useState('')
+export function Navbar({
+  currentPath = '/',
+  onNavigate,
+  onOpenResume,
+  hideIdentity = false,
+}: {
+  currentPath?: NavRoute
+  onNavigate?: (route: NavRoute) => void
+  onOpenResume: () => void
+  hideIdentity?: boolean
+}) {
+  const active = currentPath
   const [hovered, setHovered] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -195,7 +212,6 @@ export function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
   const animRef = useRef<ReturnType<typeof animate> | null>(null)
 
   const currentOwnerRef = useRef<string | null>(null)
-  const clickLockRef = useRef<{ href: string; until: number } | null>(null)
   const shouldReduceMotion = useReducedMotion()
 
   // Subtle physical sway responding directly to cursor movement inside <nav>
@@ -203,21 +219,6 @@ export function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
   const rawMouseY = useMotionValue(0)
   const swayX = useSpring(rawMouseX, { stiffness: 90, damping: 18, mass: 0.8 })
   const swayY = useSpring(rawMouseY, { stiffness: 90, damping: 18, mass: 0.8 })
-
-  useEffect(() => {
-    if (!header.current || prefersReducedMotion()) return
-    const ctx = gsap.context(() => {
-      gsap.from('.identity, nav a, .nav-resume', {
-        y: -12,
-        opacity: 0,
-        duration: 0.65,
-        stagger: 0.05,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      })
-    }, header)
-    return () => ctx.revert()
-  }, [])
 
   useEffect(() => {
     const apply = () => {
@@ -232,44 +233,9 @@ export function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
     }
   }, [swayX, swayY])
 
-  const desiredTarget = hovered ?? (active || null)
+  const desiredTarget = hovered ?? active
   const desiredTargetRef = useRef<string | null>(null)
   desiredTargetRef.current = desiredTarget
-
-  useEffect(() => {
-    const sections = links
-      .map(({ href }) => document.getElementById(href.slice(1)))
-      .filter((section): section is HTMLElement => section !== null)
-
-    function update() {
-      const lock = clickLockRef.current
-      if (lock && performance.now() < lock.until) {
-        const targetEl = lock.href ? document.getElementById(lock.href.slice(1)) : null
-        const offset = (header.current?.offsetHeight ?? 72) + 42
-        const arrived = lock.href
-          ? Boolean(targetEl && Math.abs(targetEl.getBoundingClientRect().top - offset) < 32)
-          : window.scrollY <= 8
-        if (!arrived) return
-        clickLockRef.current = null
-      } else if (lock) {
-        clickLockRef.current = null
-      }
-
-      const offset = (header.current?.offsetHeight ?? 72) + 42
-      const nearest = sections.findLast((section) => section.getBoundingClientRect().top <= offset)
-      const documentHeight = document.documentElement.scrollHeight
-      const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= documentHeight - 2
-      setActive(atBottom ? '#contact' : nearest ? '#' + nearest.id : '')
-    }
-
-    update()
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -285,7 +251,7 @@ export function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
     const nav = navRef.current
     const el = linkRefs.current[href]
     if (!nav || !el || nav.offsetParent === null) return null
-    if (window.innerWidth <= 650) return null
+    if (window.innerWidth <= 900) return null
     return {
       left: el.offsetLeft,
       top: el.offsetTop,
@@ -513,17 +479,27 @@ export function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
     >
       <div className="container nav-inner">
         <a
+          id="nav-brand-target"
           className="identity"
-          href="#top"
-          onClick={() => {
+          data-hidden={hideIdentity ? 'true' : 'false'}
+          href="/"
+          aria-label={`${PORTFOLIO.profile.name} — Back to top`}
+          onClick={(event) => {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+            event.preventDefault()
             setMenuOpen(false)
             setHovered(null)
-            clickLockRef.current = { href: '', until: performance.now() + 1800 }
-            setActive('')
+            if (onNavigate) {
+              onNavigate('/')
+              return
+            }
+            if (window.location.pathname !== '/' || window.location.hash || window.location.search) {
+              window.history.replaceState(null, '', '/')
+            }
+            window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' })
           }}
         >
-          <span className="identity-mark" aria-hidden="true">{PORTFOLIO.profile.initials}<b>.</b></span>
-          <span>{PORTFOLIO.profile.name}</span>
+          <CheckerboardWordmark size="nav" />
         </a>
         <button
           className="icon-button menu-toggle"
@@ -565,17 +541,17 @@ export function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
               ref={(el) => {
                 linkRefs.current[href] = el
               }}
-              aria-current={active === href ? 'location' : undefined}
+              aria-current={active === href ? 'page' : undefined}
               onMouseEnter={() => {
                 if (!menuOpen) setHovered(href)
               }}
-              onClick={() => {
-                clickLockRef.current = { href, until: performance.now() + 2000 }
-                setActive(href)
+              onClick={(event) => {
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                event.preventDefault()
                 setHovered(null)
-                if (menuOpen) {
-                  setMenuOpen(false)
-                  document.getElementById(href.slice(1))?.focus({ preventScroll: true })
+                if (menuOpen) setMenuOpen(false)
+                if (onNavigate) {
+                  onNavigate(href)
                 }
               }}
             >

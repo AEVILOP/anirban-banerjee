@@ -55,7 +55,6 @@ function ProjectsSketchLines() {
         width="100%"
         height="100%"
         fill="url(#projects-pencil-hatch)"
-        filter="url(#graphite-stroke)"
       />
     </svg>
   )
@@ -134,14 +133,10 @@ export function Projects({ projects, onSelectProject }: ProjectsProps) {
       <div className="container">
         <div className="section-heading">
           <div className="projects-head-item">
-            <p className="eyebrow section-label">03 / Selected Work</p>
             <h2 id="projects-heading">
               Things I&apos;ve built<span>.</span>
             </h2>
           </div>
-          <p className="section-description projects-head-item">
-            Open the frosted dossier to fan out the project sheets and inspect any build.
-          </p>
         </div>
       </div>
 
@@ -162,7 +157,7 @@ export function Projects({ projects, onSelectProject }: ProjectsProps) {
           const target = projects[index]
           if (target) onSelectProject(target)
         }}
-        height="clamp(460px, calc(100svh - var(--nav-height) - 165px), 820px)"
+        height="clamp(490px, calc(100svh - var(--nav-height) - 115px), 840px)"
       />
     </section>
   )

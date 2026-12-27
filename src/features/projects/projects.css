@@ -226,6 +226,18 @@
   box-shadow: none;
 }
 
+@media (max-width: 900px) {
+  .projects-section .ffl-cover {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(
+      180deg,
+      rgba(45, 49, 43, 0.94),
+      rgba(24, 27, 23, 0.97)
+    );
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .projects-section .ffl-photo img {
     transition: none;

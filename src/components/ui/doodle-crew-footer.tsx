@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { scrollToTarget } from '@/lib/smoothScroll'
 
 /**
  * Doodle Crew Footer — a site footer drawn like the last page of a sketchbook.
@@ -223,6 +224,7 @@ export interface DoodleCrewFooterProps {
   tracking?: number
   interactive?: boolean
   height?: string
+  observeRef?: React.RefObject<HTMLElement | null>
   className?: string
 }
 
@@ -594,6 +596,7 @@ export default function DoodleCrewFooter({
   tracking = -0.02,
   interactive = true,
   height = '760px',
+  observeRef,
   className,
 }: DoodleCrewFooterProps) {
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, '')
@@ -820,8 +823,8 @@ export default function DoodleCrewFooter({
   }, [])
 
   React.useEffect(() => {
-    const root = rootRef.current
-    if (!root) return
+    const target = observeRef?.current ?? rootRef.current
+    if (!target) return
     const s = sim.current
     if (typeof IntersectionObserver === 'undefined') {
       s.visible = true
@@ -832,14 +835,14 @@ export default function DoodleCrewFooter({
       (entries) => {
         for (const e of entries) {
           s.visible = e.isIntersecting
-          if (e.isIntersecting && e.intersectionRatio > 0.12) setPlay(true)
+          if (e.isIntersecting && e.intersectionRatio > 0.08) setPlay(true)
         }
       },
-      { threshold: [0, 0.12, 0.3] },
+      { threshold: [0, 0.08, 0.25] },
     )
-    io.observe(root)
+    io.observe(target)
     return () => io.disconnect()
-  }, [])
+  }, [observeRef])
 
   React.useEffect(() => {
     if (play && !sim.current.start) sim.current.start = performance.now()
@@ -978,7 +981,10 @@ export default function DoodleCrewFooter({
 
   const toTop = () => {
     if (typeof window === 'undefined') return
-    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+    if (window.location.pathname !== '/' || window.location.hash || window.location.search) {
+      window.history.replaceState(null, '', '/')
+    }
+    scrollToTarget(0)
   }
 
   const hatch = 'url(#' + uid + '-hatch)'

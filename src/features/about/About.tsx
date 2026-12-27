@@ -50,7 +50,7 @@ export function About({ onOpenResume }: { onOpenResume: () => void }) {
             trigger: stage,
             start: 'top top+=72',
             end: '+=165%',
-            scrub: 0.5,
+            scrub: true,
             pin: true,
             pinSpacing: true,
             anticipatePin: 1,

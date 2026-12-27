@@ -162,6 +162,8 @@ export interface EliasProps {
   onSplashComplete?: () => void
   /** Opt out of replacing the browser cursor without disabling the ink spotlight. */
   customCursor?: boolean
+  /** Play entrance animation on mount for name, portrait, and intro copy. Default: true */
+  introMotion?: boolean
   /** Forces reduced motion on or off; by default the visitor's prefers-reduced-motion setting is used */
   reducedMotion?: boolean
   /** Extra classes for the outer wrapper */
@@ -217,6 +219,7 @@ interface EliasContextValue {
   SPLASH: EliasSplash
   SPLASH_MODE: NonNullable<EliasProps['splashMode']>
   CUSTOM_CURSOR: boolean
+  INTRO_MOTION: boolean
   REDUCED: boolean | undefined
 }
 
@@ -422,7 +425,7 @@ const measureKerning = (element: HTMLElement, text: string) => {
 }
 
 const MaskedWord = ({ text, delay, from, reverse = false }: MaskedWordProps) => {
-  const { MOTION } = useElias()
+  const { MOTION, INTRO_MOTION } = useElias()
   const [kerning, setKerning] = useState<number[]>([])
   const wordRef = useRef<HTMLSpanElement>(null)
   const reduceMotion = useReduce()
@@ -430,6 +433,7 @@ const MaskedWord = ({ text, delay, from, reverse = false }: MaskedWordProps) => 
 
   const letters = [...text]
   const offset = from === 'below' ? '105%' : '-105%'
+  const skipMotion = reduceMotion || !INTRO_MOTION
 
   useEffect(() => {
     let active = true
@@ -453,9 +457,9 @@ const MaskedWord = ({ text, delay, from, reverse = false }: MaskedWordProps) => 
           >
             <m.span
               className='inline-block'
-              initial={{ transform: `translateY(${offset})` }}
+              initial={skipMotion ? false : { transform: `translateY(${offset})` }}
               animate={started ? { transform: 'translateY(0%)' } : undefined}
-              transition={reveal(reduceMotion, delay + order * MOTION.letterStagger, 1.05)}
+              transition={reveal(skipMotion, delay + order * MOTION.letterStagger, 1.05)}
             >
               {letter}
             </m.span>
@@ -797,18 +801,19 @@ const WRITTEN = {
 }
 
 const AuthorIntro = () => {
-  const { INTRO, MOTION } = useElias()
+  const { INTRO, MOTION, INTRO_MOTION } = useElias()
   const reduceMotion = useReduce()
   const started = useIntroStarted()
   const start = MOTION.delays.intro
+  const skipMotion = reduceMotion || !INTRO_MOTION
 
   return (
     <div className='ea-intro'>
       {INTRO.roles.length > 0 && <m.p
         className='ea-intro-roles text-ea-ink font-medium uppercase'
-        initial={WRITTEN.hidden}
+        initial={skipMotion ? false : WRITTEN.hidden}
         animate={started ? WRITTEN.shown : undefined}
-        transition={reveal(reduceMotion, start, 0.9)}
+        transition={reveal(skipMotion, start, 0.9)}
       >
         {INTRO.roles.map((role, index) => (
           <Fragment key={role}>
@@ -827,9 +832,9 @@ const AuthorIntro = () => {
           <m.span
             key={line}
             className='block'
-            initial={WRITTEN.hidden}
+            initial={skipMotion ? false : WRITTEN.hidden}
             animate={started ? WRITTEN.shown : undefined}
-            transition={reveal(reduceMotion, start + 0.1 + index * 0.09, 1)}
+            transition={reveal(skipMotion, start + 0.1 + index * 0.09, 1)}
           >
             {line}
           </m.span>
@@ -838,16 +843,16 @@ const AuthorIntro = () => {
 
       {INTRO.description && <m.hr
         className='ea-intro-rule bg-ea-accent origin-left border-0'
-        initial={{ transform: 'scaleX(0)' }}
+        initial={skipMotion ? false : { transform: 'scaleX(0)' }}
         animate={started ? { transform: 'scaleX(1)' } : undefined}
-        transition={reveal(reduceMotion, start + 0.45, 0.9)}
+        transition={reveal(skipMotion, start + 0.45, 0.9)}
       />}
 
       {INTRO.description && <m.p
         className='ea-intro-description text-ea-muted font-light'
-        initial={{ opacity: 0, transform: 'translateY(10px)' }}
+        initial={skipMotion ? false : { opacity: 0, transform: 'translateY(10px)' }}
         animate={started ? { opacity: 1, transform: 'translateY(0px)' } : undefined}
-        transition={reveal(reduceMotion, start + 0.55, 0.9)}
+        transition={reveal(skipMotion, start + 0.55, 0.9)}
       >
         {INTRO.description}
       </m.p>}
@@ -1545,6 +1550,7 @@ const Elias = ({
   splashMode = 'page',
   onSplashComplete,
   customCursor = true,
+  introMotion = true,
   reducedMotion,
   className
 }: EliasProps) => {
@@ -1573,6 +1579,7 @@ const Elias = ({
     SPLASH: { ...DEFAULT_SPLASH, ...splash },
     SPLASH_MODE: splashMode,
     CUSTOM_CURSOR: customCursor,
+    INTRO_MOTION: introMotion,
     REDUCED: reducedMotion
   }
 

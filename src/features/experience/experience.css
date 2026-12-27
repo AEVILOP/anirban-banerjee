@@ -443,6 +443,18 @@
     width: 100%;
   }
 
+  .office-narrative h2 {
+    font-size: clamp(2.15rem, 8.5vw, 3.4rem);
+  }
+
+  .punch-scanner {
+    width: min(290px, 100%);
+  }
+
+  .scanner-beam-overlay {
+    width: min(246px, calc(100% - 44px));
+  }
+
   .office-arena[data-scanned="false"] .office-narrative {
     display: none;
   }

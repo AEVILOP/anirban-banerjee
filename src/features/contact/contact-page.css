@@ -1,0 +1,204 @@
+.contact-page {
+  min-height: calc(100svh - var(--nav-height));
+  padding-block: clamp(28px, 4vw, 52px) clamp(64px, 8vw, 108px);
+  background: var(--surface);
+  overflow-x: clip;
+}
+
+.cp-top-bar {
+  margin-bottom: 1.5rem;
+}
+
+.cp-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.cp-back-link:hover {
+  color: var(--ink);
+  border-bottom-color: rgba(23, 25, 22, 0.35);
+}
+
+.cp-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.cp-eyebrow {
+  margin-bottom: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cp-intro h1 {
+  position: relative;
+  display: inline-block;
+  font-family: var(--display);
+  font-size: clamp(3rem, 6.2vw, 5.2rem);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  filter: url(#graphite-heading);
+  text-shadow: 1.5px 1.5px 0 rgba(23, 25, 22, 0.12);
+  margin-bottom: 1.5rem;
+}
+
+.cp-intro h1::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: -12px;
+  bottom: -6px;
+  height: 6px;
+  border-top: 1.5px dashed var(--pencil-terracotta);
+  border-bottom: 1px solid color-mix(in srgb, var(--pencil-terracotta) 36%, transparent);
+  transform: rotate(-0.35deg);
+  pointer-events: none;
+}
+
+.cp-headline {
+  font-family: var(--display);
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  margin-bottom: 0.9rem;
+}
+
+.cp-desc {
+  max-width: 50ch;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+.cp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.cp-sheet {
+  border: 1px solid rgba(23, 25, 22, 0.18);
+  border-radius: 3px;
+  background: var(--surface-raised);
+  box-shadow: 0 2px 12px rgba(23, 25, 22, 0.04);
+  overflow: hidden;
+}
+
+.cp-sheet-head,
+.cp-sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.95rem 1.35rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.cp-sheet-head {
+  background: #E8EDE3;
+  border-bottom: 1px solid rgba(23, 25, 22, 0.12);
+  text-transform: uppercase;
+}
+
+.cp-sheet-foot {
+  border-top: 1px solid rgba(23, 25, 22, 0.12);
+}
+
+.cp-channel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 1.35rem;
+  border-bottom: 1px solid rgba(23, 25, 22, 0.08);
+  transition: background-color 0.2s ease;
+}
+
+.cp-channel:last-of-type {
+  border-bottom: 0;
+}
+
+.cp-channel--link:hover {
+  background: var(--surface-2);
+}
+
+.cp-channel-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.cp-channel-label {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cp-channel-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.cp-channel-value svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.cp-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid rgba(23, 25, 22, 0.25);
+  border-radius: 2px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink);
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cp-copy-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .cp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

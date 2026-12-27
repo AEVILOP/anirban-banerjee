@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, FileText, Mail } from 'lucide-react'
+import { scrollToTarget } from '@/lib/smoothScroll'
 import { PORTFOLIO } from '@/data/portfolio'
 import { GithubIcon, LinkedinIcon } from '@/components/ui/BrandIcons'
 import DoodleCrewFooter, {
@@ -25,9 +26,45 @@ const FOOTER_DOODLES: DoodleKind[] = ['flame', 'star', 'bolt', 'sparkle', 'spira
 const WORDMARK_FONT = '"Inter", "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif'
 const SERIF_FONT = '"Playfair Display", Georgia, "Times New Roman", serif'
 
+function sectionAnchor(href: string): FooterLink['onClick'] {
+  return (event?: React.MouseEvent) => {
+    if (event && (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return
+    event?.preventDefault()
+    scrollToTarget(href, { offset: -58 })
+  }
+}
+
 export function ContactFooter({ onOpenResume }: { onOpenResume: () => void }) {
   const { profile, socials, contact } = PORTFOLIO
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle')
+  const [footerHeight, setFooterHeight] = useState(640)
+  const [fixedMode, setFixedMode] = useState(true)
+
+  const footerBoxRef = useRef<HTMLDivElement>(null)
+  const spacerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const box = footerBoxRef.current
+    if (!box) return
+
+    const syncMetrics = () => {
+      const h = Math.round(box.getBoundingClientRect().height)
+      if (h > 0) {
+        setFooterHeight(h)
+        const navReserve = window.innerWidth <= 900 ? 64 : 72
+        setFixedMode(h <= window.innerHeight - navReserve)
+      }
+    }
+
+    syncMetrics()
+    const ro = new ResizeObserver(syncMetrics)
+    ro.observe(box)
+    window.addEventListener('resize', syncMetrics)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', syncMetrics)
+    }
+  }, [])
 
   const hasEmail = Boolean(profile.email)
 
@@ -71,23 +108,27 @@ export function ContactFooter({ onOpenResume }: { onOpenResume: () => void }) {
       title: 'Explore',
       links: PORTFOLIO.nav
         .filter((item) => item.href !== '#contact')
-        .map((item) => ({ label: item.label, href: item.href })),
+        .map((item) => ({
+          label: item.label,
+          href: item.href,
+          onClick: sectionAnchor(item.href),
+        })),
     },
     {
       title: 'Architecture',
       links: [
-        { label: 'Node.js & Express', href: '#skills' },
-        { label: 'MongoDB & Mongoose', href: '#skills' },
-        { label: 'REST APIs & Auth', href: '#skills' },
-        { label: 'System Design', href: '#skills' },
+        { label: 'Node.js & Express', href: '#skills', onClick: sectionAnchor('#skills') },
+        { label: 'MongoDB & Mongoose', href: '#skills', onClick: sectionAnchor('#skills') },
+        { label: 'REST APIs & Auth', href: '#skills', onClick: sectionAnchor('#skills') },
+        { label: 'System Design', href: '#skills', onClick: sectionAnchor('#skills') },
       ],
     },
     {
       title: 'Work',
       links: [
-        { label: 'Dev AI Blog', href: '#projects' },
-        { label: 'Experience Scanner', href: '#experience' },
-        { label: 'Journey Timeline', href: '#journey' },
+        { label: 'Dev AI Blog', href: '#projects', onClick: sectionAnchor('#projects') },
+        { label: 'Experience Scanner', href: '#experience', onClick: sectionAnchor('#experience') },
+        { label: 'Journey Timeline', href: '#journey', onClick: sectionAnchor('#journey') },
       ],
     },
     {
@@ -116,32 +157,51 @@ export function ContactFooter({ onOpenResume }: { onOpenResume: () => void }) {
   ]
 
   return (
-    <DoodleCrewFooter
-      id="contact"
-      tabIndex={-1}
-      ariaLabel={`Contact and footer — ${profile.name}`}
-      className="portfolio-doodle-footer"
-      wordmark="ANIRBAN"
-      brand={profile.name}
-      blurb={contact.description}
-      tagline={contact.headline}
-      columns={columns}
-      actions={actions}
-      socials={socialLinks}
-      legal={[]}
-      copyright={`${profile.name} · ${profile.timezone}`}
-      backToTop
-      crew={FOOTER_CREW}
-      doodles={FOOTER_DOODLES}
-      doodleCount={10}
-      palette={{
-        background: '#EFF2EC',
-        ink: '#171916',
-        accent: '#B44332',
-      }}
-      fontFamily={WORDMARK_FONT}
-      serifFamily={SERIF_FONT}
-      height="700px"
-    />
+    <>
+      {fixedMode && (
+        <div
+          id="contact"
+          ref={spacerRef}
+          className="footer-reveal-spacer"
+          style={{ height: footerHeight }}
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+      )}
+
+      <div
+        ref={footerBoxRef}
+        className={fixedMode ? 'footer-reveal-fixed' : 'footer-reveal-static'}
+      >
+        <DoodleCrewFooter
+          id={fixedMode ? undefined : 'contact'}
+          observeRef={fixedMode ? spacerRef : undefined}
+          tabIndex={-1}
+          ariaLabel={`Contact and footer — ${profile.name}`}
+          className="portfolio-doodle-footer"
+          wordmark="ANIRBAN"
+          brand={profile.name}
+          blurb={contact.description}
+          tagline={contact.headline}
+          columns={columns}
+          actions={actions}
+          socials={socialLinks}
+          legal={[]}
+          copyright={`${profile.name} · ${profile.timezone}`}
+          backToTop
+          crew={FOOTER_CREW}
+          doodles={FOOTER_DOODLES}
+          doodleCount={10}
+          palette={{
+            background: '#EFF2EC',
+            ink: '#171916',
+            accent: '#B44332',
+          }}
+          fontFamily={WORDMARK_FONT}
+          serifFamily={SERIF_FONT}
+          height="clamp(460px, 66svh, 640px)"
+        />
+      </div>
+    </>
   )
 }
