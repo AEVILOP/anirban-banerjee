@@ -1,0 +1,45 @@
+.activity-section {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  overflow-x: clip;
+}
+
+.activity-card-wrap {
+  min-height: 280px;
+  --color-background: var(--surface-raised);
+  --color-foreground: #171916;
+  --color-border: rgba(23, 25, 22, 0.28);
+  --color-muted-foreground: #585E55;
+}
+
+.activity-status {
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+.activity-status p {
+  margin-block: .6rem;
+}
+
+.activity-status a {
+  text-decoration: underline;
+}
+
+/* Override global serif heading defaults inside ContributionSkyline's compact UI bar */
+.activity-skyline-root {
+  border-radius: 4px !important;
+  border-width: 1.5px !important;
+  border-color: #171916 !important;
+  box-shadow: 5px 6px 0 rgba(23, 25, 22, 0.14);
+}
+
+.activity-skyline-root h3 {
+  font-family: var(--sans);
+  font-weight: 400;
+  color: var(--ink);
+  filter: none;
+  text-shadow: none;
+}
+
+.activity-skyline-root h3::after {
+  display: none;
+}

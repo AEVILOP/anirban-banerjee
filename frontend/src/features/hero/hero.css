@@ -1,0 +1,220 @@
+.portfolio-editorial .ea-hero {
+  --color-ea-page: var(--surface);
+  --color-ea-accent: var(--ink);
+  --color-ea-ink: var(--ink);
+  --color-ea-muted: var(--muted);
+  --color-ea-paper: var(--surface-2);
+  --ea-cover-highlight: var(--surface-raised);
+  --ea-cover-path: var(--control-line);
+  --font-ea-display: var(--display);
+  --font-ea-sans: var(--sans);
+  --ea-w: min(100% - 96px, 78rem);
+  display: block;
+  isolation: isolate;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.portfolio-editorial .ea-stage {
+  min-height: 0;
+  padding-block: clamp(10px, 1.6vw, 20px) clamp(36px, 5vw, 72px);
+}
+
+.portfolio-editorial .ea-canvas {
+  position: relative;
+  inset: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-areas: "figure feature" "intro feature";
+  align-items: start;
+  column-gap: clamp(25px, 4.4vw, 67px);
+  row-gap: clamp(18px, 2vw, 30px);
+  container-type: normal;
+}
+
+.portfolio-editorial .ea-figure {
+  display: block;
+  position: relative;
+  min-width: 0;
+  padding-block: 6px;
+}
+
+.portfolio-editorial .ea-figure::after,
+.portfolio-editorial .ea-layer-portrait { display: none; }
+
+.portfolio-editorial .ea-layer-base { display: block; position: relative; inset: auto; }
+.portfolio-editorial .ea-layer-ink { inset: 6px 0 0; }
+.portfolio-editorial .ea-name {
+  --ea-mask-top: -.045em;
+  --ea-mask-bottom: -.045em;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .32rem;
+  font-family: var(--display);
+  font-weight: 800;
+  text-transform: none;
+  line-height: .88;
+}
+
+.portfolio-editorial .ea-letter-mask {
+  overflow: visible;
+  clip-path: none;
+}
+
+.portfolio-editorial .ea-name-first,
+.portfolio-editorial .ea-name-last {
+  position: static;
+  align-self: flex-start;
+  margin: 0;
+  font-size: min(16.2cqw, 8.6rem);
+  letter-spacing: -.03em;
+}
+
+.portfolio-editorial .ea-name-first {
+  color: transparent;
+  letter-spacing: -.02em;
+  -webkit-text-stroke: clamp(1.2px, .16vw, 2.2px) var(--ink);
+  background-image: repeating-linear-gradient(
+    -42deg,
+    transparent 0 5px,
+    rgba(23, 25, 22, 0.24) 5px 6px
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.portfolio-editorial .ea-name-last {
+  color: var(--ink);
+  text-shadow: 2px 2px 0 rgba(23, 25, 22, 0.14);
+}
+.portfolio-editorial .ea-name-first.ea-ink-first,
+.portfolio-editorial .ea-name-last.ea-ink-last { color: var(--ink); }
+
+.portfolio-editorial .ea-intro,
+.portfolio-editorial .ea-book {
+  position: static;
+  width: auto;
+  height: auto;
+}
+
+.portfolio-editorial .ea-intro-headline {
+  margin-bottom: 6px;
+  font-family: var(--display);
+  font-size: clamp(1.25rem, 2.15vw, 1.78rem);
+  font-weight: 600;
+  font-style: italic;
+  letter-spacing: -.018em;
+  color: var(--ink);
+}
+
+.hero-headline-underline {
+  display: block;
+  width: min(260px, 85%);
+  height: 14px;
+  margin-bottom: 8px;
+  color: var(--pencil-terracotta);
+}
+
+.portfolio-editorial .ea-intro-rule { display: none; }
+.editorial-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+
+.portfolio-editorial .ea-feature {
+  grid-area: feature;
+  align-self: center;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Graphite pencil portrait and replay control */
+.hero-portrait-sketch {
+  width: min(100%, 380px);
+  margin-inline: auto;
+  color: var(--ink);
+}
+
+.portrait-stage {
+  position: relative;
+  width: 100%;
+  cursor: crosshair;
+}
+
+.hero-portrait-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.portrait-raster {
+  mix-blend-mode: multiply;
+}
+
+.portrait-color-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.portrait-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(23, 25, 22, 0.24);
+  font-family: var(--mono);
+  font-size: .68rem;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+
+.portrait-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid rgba(23, 25, 22, 0.28);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: .66rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+.portrait-replay:hover {
+  background: var(--surface-2);
+  border-color: var(--ink);
+}
+
+@media (max-width: 1100px) {
+  .portfolio-editorial .ea-hero { --ea-w: calc(100% - 64px); }
+}
+
+@media (max-width: 850px) {
+  .portfolio-editorial .ea-hero { --ea-w: calc(100% - 52px); }
+  .portfolio-editorial .ea-canvas {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "figure" "intro" "feature";
+  }
+  .portfolio-editorial .ea-figure { max-width: 36rem; }
+  .hero-portrait-sketch { max-width: 320px; }
+}
+
+@media (max-width: 650px) {
+  .portfolio-editorial .ea-hero { --ea-w: calc(100% - 36px); }
+  .portfolio-editorial .ea-stage { padding-block: 10px 32px; }
+  .portfolio-editorial .ea-canvas { row-gap: 19px; }
+  .portfolio-editorial .ea-name { gap: 5px; }
+  .portfolio-editorial .ea-intro-headline { font-size: clamp(1.15rem, 4.8vw, 1.45rem); }
+  .editorial-actions .button { padding-inline: 14px; font-size: .84rem; min-height: 44px; }
+}
