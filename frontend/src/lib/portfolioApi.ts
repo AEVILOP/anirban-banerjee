@@ -89,7 +89,7 @@ export interface PortfolioSnapshot {
   skills: SkillDocument[]
 }
 
-export const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '')
+export const API_BASE = (import.meta.env.VITE_API_URL?.trim() || (import.meta.env.DEV ? 'http://localhost:5000' : '')).replace(/\/+$/, '')
 
 export const AVAILABLE_LOGO_KEYS = [
   'javascript',
@@ -221,6 +221,8 @@ export function buildDefaultSnapshot(): PortfolioSnapshot {
 }
 
 async function requestJson<T>(path: string, options?: RequestInit): Promise<T> {
+  if (!API_BASE) throw new Error('The portfolio API is not configured for this build.')
+
   const res = await fetch(`${API_BASE}${path}`, {
     cache: 'no-store',
     ...options,

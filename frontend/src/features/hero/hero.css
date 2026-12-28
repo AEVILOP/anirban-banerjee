@@ -108,14 +108,6 @@
   color: var(--ink);
 }
 
-.hero-headline-underline {
-  display: block;
-  width: min(260px, 85%);
-  height: 14px;
-  margin-bottom: 8px;
-  color: var(--pencil-terracotta);
-}
-
 .portfolio-editorial .ea-intro-rule { display: none; }
 .editorial-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 

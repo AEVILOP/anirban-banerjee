@@ -24,9 +24,10 @@ const PortfolioContext = createContext<PortfolioContextValue>({
 
 export function PortfolioProvider({ children }: { children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<PortfolioSnapshot>(initialSnapshot)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(Boolean(API_BASE))
 
   const refreshPortfolio = useCallback(async () => {
+    if (!API_BASE) return
     try {
       const next = await fetchPortfolioSnapshot()
       setSnapshot(next)
@@ -46,6 +47,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    if (!API_BASE) return
     void refreshPortfolio()
 
     let channel: BroadcastChannel | null = null

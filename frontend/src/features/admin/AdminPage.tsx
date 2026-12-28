@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useState, type FormEvent } from 'react'
 import { ArrowLeft, Check, Eye, EyeOff, LogOut, Pencil, Plus, RotateCcw, Save, Trash2 } from 'lucide-react'
 import { usePortfolio } from '@/context/PortfolioContext'
 import {
+  API_BASE,
   AVAILABLE_LOGO_KEYS,
   adminLogin,
   checkAdminSession,
@@ -401,8 +402,7 @@ export function AdminPage({ onBackHome }: { onBackHome: () => void }) {
 
         {!apiReachable ? (
           <div className="admin-banner admin-banner--warn" role="status">
-            <strong>Backend server offline:</strong> Cannot reach <code>http://localhost:5000</code>. Start it
-            with <code>cd backend</code> and <code>npm run dev</code> in a separate terminal.
+            <strong>Backend server offline.</strong> Cannot reach <code>{API_BASE}</code>.
           </div>
         ) : (
           !dbConnected && (

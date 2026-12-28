@@ -4,6 +4,7 @@ import { scrollToTarget } from '@/lib/smoothScroll'
 import { Navbar } from '@/components/layout/Navbar'
 import { PencilFilters } from '@/components/ui/PencilMark'
 import { usePortfolio } from '@/context/PortfolioContext'
+import { API_BASE } from '@/lib/portfolioApi'
 import type { Project } from '@/data/portfolio'
 
 const HomePage = lazy(() => import('./HomePage'))
@@ -31,7 +32,8 @@ export type AppRoute = '/' | '/projects' | '/contact' | '/beyond-code' | '/admin
 
 function routeFromLocation(): AppRoute {
   const path = location.pathname.replace(/\/+$/, '') || '/'
-  if (path === '/projects' || path === '/contact' || path === '/beyond-code' || path === '/admin') {
+  if (path === '/admin') return API_BASE ? '/admin' : '/'
+  if (path === '/projects' || path === '/contact' || path === '/beyond-code') {
     return path
   }
   return '/'

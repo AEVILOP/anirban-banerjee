@@ -4,7 +4,6 @@ import { gsap, prefersReducedMotion } from '@/lib/gsap'
 import { scrollToTarget } from '@/lib/smoothScroll'
 import { usePortfolio } from '@/context/PortfolioContext'
 import { Elias } from '@/components/ui/elias-author-hero'
-import { PencilUnderline } from '@/components/ui/PencilMark'
 import { HeroPortraitSketch } from './HeroPortraitSketch'
 import './hero.css'
 
@@ -59,7 +58,6 @@ export function Hero() {
           description: '',
           actions: (
             <>
-              <PencilUnderline className="hero-headline-underline" delay={0.08} />
               <div className="editorial-actions">
                 <a
                   className="button button-primary"

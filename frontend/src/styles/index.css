@@ -374,7 +374,6 @@ section.site-section[id] { scroll-margin-top: calc(var(--nav-height) - 32px); }
     display: none;
     gap: 2px;
     padding: 10px 26px 16px;
-    border-bottom: 1.5px solid var(--ink);
     background: var(--surface);
     box-shadow: 0 10px 24px rgba(23, 25, 22, 0.12);
   }
