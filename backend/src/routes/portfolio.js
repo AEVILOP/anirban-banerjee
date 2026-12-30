@@ -1,5 +1,5 @@
 import express from 'express'
-import { isDbConnected } from '../config/db.js'
+import { getDbStatus, isDbConnected } from '../config/db.js'
 import { Portfolio } from '../models/Portfolio.js'
 import { Skill } from '../models/Skill.js'
 import { requireAdmin } from '../middleware/auth.js'
@@ -13,7 +13,7 @@ const router = express.Router()
 
 const sseClients = new Set()
 
-function broadcastPortfolioUpdate(reason = 'saved') {
+export function broadcastPortfolioUpdate(reason = 'saved') {
   const payload = `event: portfolio-updated\ndata: ${JSON.stringify({ reason, at: Date.now() })}\n\n`
   for (const res of sseClients) {
     try {
@@ -49,8 +49,11 @@ router.get('/portfolio/stream', (req, res) => {
 
 function requireDb(res) {
   if (!isDbConnected()) {
+    const { dbConfigured, dbError } = getDbStatus()
     res.status(503).json({
-      error: 'MongoDB is not connected. Paste your MONGODB_URI inside backend/.env and restart the backend server.',
+      error: dbConfigured
+        ? `MongoDB connection failed (${dbError || 'Atlas unreachable'}). Whitelist your current IP (or 0.0.0.0/0) in MongoDB Atlas Network Access.`
+        : 'MongoDB is not connected. Paste your MONGODB_URI inside backend/.env and restart the backend server.',
     })
     return false
   }

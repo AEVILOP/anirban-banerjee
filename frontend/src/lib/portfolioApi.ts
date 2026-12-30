@@ -84,6 +84,8 @@ export interface PortfolioPayloadData {
 
 export interface PortfolioSnapshot {
   dbConnected: boolean
+  dbConfigured?: boolean
+  dbError?: string
   apiReachable: boolean
   portfolio: PortfolioPayloadData
   skills: SkillDocument[]
@@ -170,6 +172,8 @@ export function buildDefaultSnapshot(): PortfolioSnapshot {
 
   return {
     dbConnected: false,
+    dbConfigured: false,
+    dbError: '',
     apiReachable: false,
     portfolio: {
       profile: { ...PORTFOLIO.profile },
@@ -242,6 +246,8 @@ async function requestJson<T>(path: string, options?: RequestInit): Promise<T> {
 export async function fetchPortfolioSnapshot(): Promise<PortfolioSnapshot> {
   const res = await requestJson<{
     dbConnected: boolean
+    dbConfigured?: boolean
+    dbError?: string
     portfolio: PortfolioPayloadData
     skills: SkillDocument[]
   }>('/api/portfolio')
@@ -249,6 +255,8 @@ export async function fetchPortfolioSnapshot(): Promise<PortfolioSnapshot> {
   const defaults = buildDefaultSnapshot()
   return {
     dbConnected: Boolean(res.dbConnected),
+    dbConfigured: res.dbConfigured !== false,
+    dbError: res.dbError || '',
     apiReachable: true,
     portfolio: {
       ...defaults.portfolio,

@@ -1,4 +1,4 @@
-import { isDbConnected } from '../config/db.js'
+import { getDbStatus, isDbConnected } from '../config/db.js'
 import { Portfolio } from '../models/Portfolio.js'
 import { Skill } from '../models/Skill.js'
 import { DEFAULT_PORTFOLIO_DOC, DEFAULT_SKILLS } from '../seed/defaultData.js'
@@ -22,9 +22,10 @@ export async function ensureSeeded() {
 }
 
 export async function getFullPortfolioPayload() {
-  if (!isDbConnected()) {
+  const status = getDbStatus()
+  if (!status.dbConnected) {
     return {
-      dbConnected: false,
+      ...status,
       portfolio: DEFAULT_PORTFOLIO_DOC,
       skills: DEFAULT_SKILLS.map((skill, idx) => ({ ...skill, _id: `default-${idx}` })),
     }
@@ -37,7 +38,7 @@ export async function getFullPortfolioPayload() {
   ])
 
   return {
-    dbConnected: true,
+    ...status,
     portfolio: portfolio || DEFAULT_PORTFOLIO_DOC,
     skills,
   }

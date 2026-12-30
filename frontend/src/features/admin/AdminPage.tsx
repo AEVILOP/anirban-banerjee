@@ -94,7 +94,8 @@ const EMPTY_SKILL: Omit<SkillDocument, '_id'> = {
 }
 
 export function AdminPage({ onBackHome }: { onBackHome: () => void }) {
-  const { portfolio, skills, dbConnected, apiReachable, refreshPortfolio } = usePortfolio()
+  const { portfolio, skills, dbConnected, dbConfigured, dbError, apiReachable, refreshPortfolio } =
+    usePortfolio()
 
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '')
   const [authChecked, setAuthChecked] = useState(false)
@@ -378,7 +379,14 @@ export function AdminPage({ onBackHome }: { onBackHome: () => void }) {
               API: {apiReachable ? 'Online' : 'Offline'}
             </span>
             <span className="admin-badge" data-ok={dbConnected ? 'true' : 'false'}>
-              MongoDB: {!apiReachable ? 'API Offline' : dbConnected ? 'Connected' : 'URI Not Set'}
+              MongoDB:{' '}
+              {!apiReachable
+                ? 'API Offline'
+                : dbConnected
+                  ? 'Connected'
+                  : dbConfigured
+                    ? 'Atlas IP Blocked'
+                    : 'URI Not Set'}
             </span>
             {token && authChecked && isDirty && (
               <button
@@ -407,8 +415,20 @@ export function AdminPage({ onBackHome }: { onBackHome: () => void }) {
         ) : (
           !dbConnected && (
             <div className="admin-banner admin-banner--warn" role="status">
-              <strong>MongoDB URL pending:</strong> Paste your <code>MONGODB_URI</code> inside{' '}
-              <code>backend/.env</code> and restart the backend server to persist changes.
+              {dbConfigured ? (
+                <>
+                  <strong>MongoDB Atlas disconnected (showing fallback defaults):</strong>{' '}
+                  {dbError || 'Could not reach cluster.'} Add your current IP (or{' '}
+                  <code>0.0.0.0/0</code>) in{' '}
+                  <strong>MongoDB Atlas → Network Access</strong> — the backend retries
+                  automatically every 15s.
+                </>
+              ) : (
+                <>
+                  <strong>MongoDB URL pending:</strong> Paste your <code>MONGODB_URI</code> inside{' '}
+                  <code>backend/.env</code> and restart the backend server to persist changes.
+                </>
+              )}
             </div>
           )
         )}
