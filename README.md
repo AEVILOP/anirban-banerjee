@@ -27,6 +27,12 @@ npm.cmd --prefix backend run dev
 
 The frontend defaults to `http://localhost:5000` in Vite development. Use `frontend/.env` to configure a different API URL. To build the site locally, run `npm.cmd --prefix frontend run build`. The output is `frontend/dist/`.
 
+## Search visibility
+
+The frontend build generates metadata for each route, along with `robots.txt` and `sitemap.xml`. Edit the production address, public profile links, and page metadata in [seo.json](frontend/src/data/seo.json). If Beyond Code becomes a published page, set its `index` flag to `true` so it is included in the sitemap.
+
+After deploying to the public Vercel domain, add it as a URL-prefix property in Google Search Console, submit `/sitemap.xml`, and use URL Inspection to request indexing for the homepage. [Google indexing guide](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl)
+
 ## Connect the admin backend
 
 The static deployment publishes the bundled portfolio. It skips API calls and redirects `/admin` to the home page when the production build has no `VITE_API_URL`.

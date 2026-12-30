@@ -1,0 +1,36 @@
+{
+  "origin": "https://anirban-banerjee-theta.vercel.app",
+  "name": "Anirban Banerjee",
+  "image": "/anirban-color.webp",
+  "profiles": [
+    "https://github.com/AEVILOP",
+    "https://www.linkedin.com/in/anirban-banerjee-7a131224a/"
+  ],
+  "pages": {
+    "/": {
+      "title": "Anirban Banerjee — Full-Stack Developer in Kolkata",
+      "description": "Anirban Banerjee is a full-stack developer in the Greater Kolkata Area. Explore his MERN projects, AI integrations, skills, and experience.",
+      "index": true
+    },
+    "/projects": {
+      "title": "Projects — Anirban Banerjee",
+      "description": "Explore Anirban Banerjee’s full-stack projects, including DevBlog.AI, a MERN publishing platform with AI-assisted drafting.",
+      "index": true
+    },
+    "/contact": {
+      "title": "Contact — Anirban Banerjee",
+      "description": "Contact Anirban Banerjee about full-stack development, backend engineering, and collaboration opportunities.",
+      "index": true
+    },
+    "/beyond-code": {
+      "title": "Beyond Code — Anirban Banerjee",
+      "description": "Meet Anirban Banerjee beyond his software projects.",
+      "index": false
+    },
+    "/admin": {
+      "title": "Admin Studio — Anirban Banerjee",
+      "description": "Portfolio administration.",
+      "index": false
+    }
+  }
+}

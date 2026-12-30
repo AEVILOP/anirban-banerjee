@@ -6,6 +6,7 @@ import { PencilFilters } from '@/components/ui/PencilMark'
 import { usePortfolio } from '@/context/PortfolioContext'
 import { API_BASE } from '@/lib/portfolioApi'
 import type { Project } from '@/data/portfolio'
+import seo from '@/data/seo.json'
 
 const HomePage = lazy(() => import('./HomePage'))
 const ProjectsPage = lazy(() =>
@@ -67,16 +68,25 @@ export function App() {
   }
 
   useEffect(() => {
-    const name = portfolio.profile.name
-    const titles: Record<AppRoute, string> = {
-      '/': `${name} — ${portfolio.profile.role} | MERN and AI Integration`,
-      '/projects': `Projects — ${name}`,
-      '/contact': `Contact — ${name}`,
-      '/beyond-code': `Beyond Code — ${name}`,
-      '/admin': `Admin Studio — ${name}`,
+    const path = location.pathname.replace(/\/+$/, '') === '/admin' ? '/admin' : route
+    const page = seo.pages[path]
+    const url = seo.origin + path
+    const indexable = page.index && (path !== '/projects' || !portfolio.comingSoonPages.projectsPage)
+    const meta = {
+      'name="description"': page.description,
+      'name="robots"': indexable ? 'index, follow' : 'noindex, follow',
+      'property="og:title"': page.title,
+      'property="og:description"': page.description,
+      'property="og:url"': url,
+      'name="twitter:title"': page.title,
+      'name="twitter:description"': page.description,
     }
-    document.title = titles[route]
-  }, [route, portfolio.profile.name, portfolio.profile.role])
+    document.title = page.title
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url)
+    for (const [selector, content] of Object.entries(meta)) {
+      document.querySelector(`meta[${selector}]`)?.setAttribute('content', content)
+    }
+  }, [route, portfolio.comingSoonPages.projectsPage])
 
   useEffect(() => {
     const syncRouteAndProject = () => {
