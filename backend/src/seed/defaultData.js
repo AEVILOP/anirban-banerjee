@@ -258,18 +258,6 @@ export const DEFAULT_SKILLS = [
     order: 4,
     visible: true,
   },
-  {
-    name: 'SQL',
-    category: 'languages',
-    group: 'Query Language',
-    status: 'used',
-    context: 'Relational queries, joins, and schema design',
-    accent: '#336791',
-    logoKey: 'sql',
-    lightWell: false,
-    order: 5,
-    visible: true,
-  },
 
   // 02. Presentation Layer (Frontend Engineering)
   {
@@ -457,14 +445,14 @@ export const DEFAULT_SKILLS = [
     visible: true,
   },
   {
-    name: 'SQL',
+    name: 'MySQL',
     category: 'data',
     group: 'Relational & SQL',
     status: 'used',
     context: 'Relational querying, migrations, and normalization',
-    accent: '#2563EB',
-    logoKey: 'sql',
-    lightWell: false,
+    accent: '#00758F',
+    logoKey: 'mysql',
+    lightWell: true,
     order: 3,
     visible: true,
   },

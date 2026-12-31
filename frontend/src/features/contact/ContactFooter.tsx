@@ -4,6 +4,7 @@ import { scrollToTarget } from '@/lib/smoothScroll'
 import { usePortfolio } from '@/context/PortfolioContext'
 import { PORTFOLIO } from '@/data/portfolio'
 import { GithubIcon, LinkedinIcon } from '@/components/ui/BrandIcons'
+import { CheckerboardWordmark } from '@/components/ui/CheckerboardWordmark'
 import DoodleCrewFooter, {
   type CrewMember,
   type DoodleKind,
@@ -180,7 +181,11 @@ export function ContactFooter({ onOpenResume }: { onOpenResume: () => void }) {
           ariaLabel={`Contact and footer — ${profile.name}`}
           className="portfolio-doodle-footer"
           wordmark="ANIRBAN"
-          brand={profile.name}
+          brandMark={
+            <a href="/" aria-label={`${profile.name} — Home`}>
+              <CheckerboardWordmark size="nav" />
+            </a>
+          }
           blurb={contact.description}
           tagline={contact.headline}
           columns={columns}

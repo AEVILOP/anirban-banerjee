@@ -115,6 +115,7 @@ export const AVAILABLE_LOGO_KEYS = [
   'mongodb',
   'mongoose',
   'postgresql',
+  'mysql',
   'redis',
   'docker',
   'git',

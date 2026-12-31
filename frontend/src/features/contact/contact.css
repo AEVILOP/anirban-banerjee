@@ -51,13 +51,6 @@
   font-size: 0.76rem;
 }
 
-.portfolio-doodle-footer .dcf-brandname {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-}
-
 .portfolio-doodle-footer .dcf-coltitle {
   font-family: var(--mono);
   font-size: 0.72rem;

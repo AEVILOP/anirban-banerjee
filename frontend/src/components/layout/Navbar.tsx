@@ -465,6 +465,8 @@ export function Navbar({
     rawMouseY.set(0)
   }
 
+  const resumeLabel = portfolio.profile.resumeUrl ? 'Résumé' : 'Profile summary'
+
   return (
     <header
       className="site-header"
@@ -556,12 +558,19 @@ export function Navbar({
               {label}
             </a>
           ))}
+          <button className="button button-outline nav-resume-mobile" type="button" onClick={() => {
+            toggle.current?.focus()
+            setMenuOpen(false)
+            onOpenResume()
+          }}>
+            {resumeLabel} <ArrowUpRight size={16} aria-hidden="true" />
+          </button>
         </nav>
         <button className="button button-outline nav-resume" type="button" onClick={() => {
           setMenuOpen(false)
           onOpenResume()
         }}>
-          {portfolio.profile.resumeUrl ? 'Résumé' : 'Profile summary'} <ArrowUpRight size={16} aria-hidden="true" />
+          {resumeLabel} <ArrowUpRight size={16} aria-hidden="true" />
         </button>
       </div>
     </header>

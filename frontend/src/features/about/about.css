@@ -245,12 +245,12 @@
 
   .about-simple-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
+    gap: 1.25rem;
   }
 
   .about-desk-figure img {
-    width: min(100%, 380px);
-    transform: scale(1.04);
+    width: min(100%, 300px);
+    transform: none;
   }
 }
 

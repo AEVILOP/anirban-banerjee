@@ -309,6 +309,7 @@ section.site-section[id] { scroll-margin-top: calc(var(--nav-height) - 32px); }
 }
 
 .nav-resume { min-height: 39px; padding-inline: 14px; }
+.button.nav-resume-mobile { display: none; }
 .icon-button { min-height: 42px; min-width: 42px; padding: 0; }
 .menu-toggle { display: none; }
 
@@ -363,6 +364,7 @@ section.site-section[id] { scroll-margin-top: calc(var(--nav-height) - 32px); }
 }
 @media (max-width: 900px) {
   :root { --nav-height: 65px; }
+  .site-header { background: var(--surface); }
   .container { width: calc(100% - 52px); }
   .nav-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; }
   .identity { justify-self: start; }
@@ -384,11 +386,13 @@ section.site-section[id] { scroll-margin-top: calc(var(--nav-height) - 32px); }
 }
 @media (max-width: 650px) {
   .container { width: calc(100% - 36px); }
-  .nav-inner { gap: 8px; }
+  .nav-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .menu-toggle { grid-column: 2; min-width: 44px; min-height: 44px; }
   .cn-wordmark--nav { --cn-tile: 16px; }
-  .nav-resume { padding-inline: 8px; gap: 3px; font-size: .75rem; }
-  .nav-resume svg { width: 13px; }
+  .nav-inner > .nav-resume { display: none; }
+  .button.nav-resume-mobile { display: flex; justify-content: space-between; min-height: 44px; margin-top: .4rem; }
   .site-header nav { padding: 9px 18px 15px; }
+  section.site-section[id] { scroll-margin-top: calc(var(--nav-height) + 12px); }
   .section-heading { display: grid; gap: 8px; margin-bottom: 23px; }
   .section-description { max-width: 100%; font-size: .91rem; }
 }

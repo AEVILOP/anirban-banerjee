@@ -8,7 +8,6 @@ import {
   Cpu,
   GitFork,
   Globe,
-  KeyRound,
   Layers,
   ListTree,
   Network,
@@ -22,6 +21,8 @@ import {
 import { badgePalette } from './badgePalette'
 
 const LOCAL_SVG_LOGOS = new Set([
+  'bootstrap',
+  'cpp',
   'css3',
   'docker',
   'express',
@@ -32,10 +33,13 @@ const LOCAL_SVG_LOGOS = new Set([
   'jwt',
   'mongodb',
   'mongoose',
+  'mysql',
   'nodejs',
+  'oauth',
   'postgresql',
   'postman',
   'react',
+  'react-router',
   'redis',
   'tailwindcss',
   'typescript',
@@ -44,13 +48,11 @@ const LOCAL_SVG_LOGOS = new Set([
   'vscode',
 ])
 
+const LIGHT_WELL_LOGOS = new Set(['oauth', 'react-router'])
+
 const MONOGRAM_BADGES: Record<string, string> = {
-  cpp: 'C++',
-  'C++': 'C++',
   c: 'C',
   C: 'C',
-  bootstrap: 'B',
-  Bootstrap: 'B',
   sql: 'SQL',
   SQL: 'SQL',
 }
@@ -74,12 +76,8 @@ const symbols = {
   Java: Coffee,
   redux: Layers,
   'Redux Toolkit': Layers,
-  'react-router': GitFork,
-  'React Router': GitFork,
   passport: ShieldCheck,
   'Passport.js': ShieldCheck,
-  oauth: KeyRound,
-  OAuth: KeyRound,
   devtools: Wrench,
   'Chrome DevTools': Wrench,
   render: Server,
@@ -103,10 +101,14 @@ export default function TechnologyMark({
   lightWell?: boolean
   accent?: string
 }) {
-  const fallback = badgePalette(name)
+  const isMySQL = name.trim().toLowerCase() === 'mysql'
+  const fallback = badgePalette(isMySQL ? 'MySQL' : name)
   const resolvedAccent = accent || fallback.accent
   const resolvedLight = lightWell ?? fallback.lightWell
-  const rawLogos = logoKey ? [logoKey] : fallback.logos
+  const selectedKey = logoKey?.trim().toLowerCase()
+  const rawLogos = isMySQL && (!selectedKey || selectedKey === 'sql')
+    ? fallback.logos
+    : selectedKey ? [selectedKey] : fallback.logos
   const svgLogos = rawLogos?.filter((key) => LOCAL_SVG_LOGOS.has(key))
   const monogram = MONOGRAM_BADGES[logoKey || name]
   const Symbol = symbols[(logoKey || name) as keyof typeof symbols] ?? Braces
@@ -127,7 +129,7 @@ export default function TechnologyMark({
   return (
     <span
       className="stack-mark"
-      data-light={resolvedLight || undefined}
+      data-light={resolvedLight || svgLogos?.some((logo) => LIGHT_WELL_LOGOS.has(logo)) || undefined}
       aria-hidden="true"
       style={{ color: resolvedAccent }}
     >

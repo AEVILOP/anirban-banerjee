@@ -209,4 +209,8 @@
   .portfolio-editorial .ea-name { gap: 5px; }
   .portfolio-editorial .ea-intro-headline { font-size: clamp(1.15rem, 4.8vw, 1.45rem); }
   .editorial-actions .button { padding-inline: 14px; font-size: .84rem; min-height: 44px; }
+  .hero-portrait-sketch { width: min(100%, 240px); }
+  .portrait-caption { justify-content: center; }
+  .portrait-caption > span { display: none; }
+  .portrait-replay { min-height: 44px; padding-inline: 12px; }
 }

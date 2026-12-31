@@ -125,7 +125,7 @@ export const PORTFOLIO = {
 
   about: {
     paragraphs: [
-      'I?m Anirban Banerjee, a full-stack developer in the Greater Kolkata Area. I work with the MERN stack and AI integrations.',
+      'I’m Anirban Banerjee, a full-stack developer in the Greater Kolkata Area. I work with the MERN stack and AI integrations.',
     ],
   },
 
@@ -143,7 +143,6 @@ export const PORTFOLIO = {
           { name: 'C++', group: 'Systems & DSA', context: 'Problem solving, STL, and core algorithms', status: 'used' },
           { name: 'Java', group: 'Systems & DSA', context: 'Object-oriented programming and coursework', status: 'used' },
           { name: 'C', group: 'Systems & DSA', context: 'Foundational systems and procedural programming', status: 'used' },
-          { name: 'SQL', group: 'Query Language', context: 'Relational queries, joins, and schema design', status: 'used' },
         ],
       },
       {
@@ -180,13 +179,13 @@ export const PORTFOLIO = {
         id: 'data',
         index: '04',
         title: 'Data Layer',
-        description: 'MongoDB, Mongoose, PostgreSQL, and SQL persistence.',
+        description: 'MongoDB, Mongoose, PostgreSQL, and MySQL persistence.',
         status: 'used',
         items: [
           { name: 'MongoDB', group: 'NoSQL & ODM', context: 'Document storage and indexing in the MERN stack', status: 'used' },
           { name: 'Mongoose', group: 'NoSQL & ODM', context: 'ODM schemas, validation, and data modeling', status: 'used' },
           { name: 'PostgreSQL', group: 'Relational & SQL', context: 'Structured relational persistence and ACID integrity', status: 'used' },
-          { name: 'SQL', group: 'Relational & SQL', context: 'Relational querying, migrations, and normalization', status: 'used' },
+          { name: 'MySQL', group: 'Relational & SQL', context: 'Relational querying, migrations, and normalization', status: 'used' },
         ],
       },
       {

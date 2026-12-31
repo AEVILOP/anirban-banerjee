@@ -113,7 +113,7 @@ export const generateContributions = (endMs: number, seed = 7, days = 371): Cont
  * Levels 1–4 split the non-zero days by their share of a busy day — the 95th
  * percentile, so one freak day can't wash every other day out to level 1.
  */
-export const buildGrid = (data: ContributionDay[], endMs: number, weekStart = 0) => {
+export const buildGrid = (data: ContributionDay[], endMs: number, weekStart = 0, startMs?: number) => {
   const counts = new Map<string, number>()
   for (const d of data) {
     if (!d || typeof d.date !== "string") continue
@@ -123,10 +123,11 @@ export const buildGrid = (data: ContributionDay[], endMs: number, weekStart = 0)
     const k = toKey(ms)
     counts.set(k, (counts.get(k) ?? 0) + c)
   }
-  let start = endMs - 364 * DAY_MS
-  start -= ((new Date(start).getUTCDay() - weekStart + 7) % 7) * DAY_MS
+  const firstDay = startMs ?? endMs - 364 * DAY_MS
+  const offset = (new Date(firstDay).getUTCDay() - weekStart + 7) % 7
+  const start = startMs ?? firstDay - offset * DAY_MS
   const cells: Cell[] = []
-  for (let ms = start, i = 0; ms <= endMs; ms += DAY_MS, i++) {
+  for (let ms = start, i = startMs === undefined ? 0 : offset; ms <= endMs; ms += DAY_MS, i++) {
     const date = toKey(ms)
     cells.push({ date, count: counts.get(date) ?? 0, level: 0, week: Math.floor(i / 7), day: i % 7 })
   }
@@ -182,7 +183,7 @@ export const monthLabels = (cells: Cell[], weeks: number, locale = "en-US") => {
   const out: { week: number; label: string }[] = []
   let prev = -1
   for (let w = 0; w < weeks; w++) {
-    const c = cells[w * 7]
+    const c = cells[Math.max(0, w * 7 - (cells[0]?.day ?? 0))]
     if (!c) break
     const m = +c.date.slice(5, 7)
     if (m !== prev) out.push({ week: w, label: fmt.format(dayMs(c.date)) })
@@ -260,8 +261,12 @@ type View = "2d" | "3d"
 export interface ContributionSkylineProps {
   /** One entry per day, `YYYY-MM-DD`. Repeated dates add up. Omit for a generated sample year. */
   data?: ContributionDay[]
+  /** First day shown. Defaults to the start of the rolling year grid. */
+  startDate?: string | Date
   /** Last day shown. Defaults to the latest date in `data`, or today. */
   endDate?: string | Date
+  /** Last day counted in the stats when the grid includes future dates. */
+  statsThrough?: string | Date
   /** Controlled view. */
   view?: View
   /** Uncontrolled starting view. The 3D view rises out of the flat one when it first scrolls into sight. */
@@ -439,7 +444,9 @@ function Stat({
 
 export default function ContributionSkyline({
   data,
+  startDate,
   endDate,
+  statsThrough,
   view: viewProp,
   defaultView = "3d",
   onViewChange,
@@ -461,13 +468,17 @@ export default function ContributionSkyline({
   className = "",
 }: ContributionSkylineProps) {
   const endKey = endDate == null ? null : dayMs(endDate)
+  const startKey = startDate == null ? undefined : dayMs(startDate)
+  const statsEndKey = statsThrough == null ? undefined : dayMs(statsThrough)
   const model = React.useMemo(() => {
     const dates = (data ?? []).map((d) => dayMs(d.date)).filter(Number.isFinite)
     const end = endKey ?? (dates.length ? Math.max(...dates) : dayMs(new Date()))
     const days = data ?? generateContributions(end, seed)
-    const grid = buildGrid(days, end, weekStart)
-    return { ...grid, stats: computeStats(grid.cells), months: monthLabels(grid.cells, grid.weeks, locale) }
-  }, [data, endKey, seed, weekStart, locale])
+    const countedDays = statsEndKey === undefined ? days : days.filter(({ date }) => dayMs(date) <= statsEndKey)
+    const grid = buildGrid(countedDays, end, weekStart, startKey)
+    const statsCells = statsEndKey === undefined ? grid.cells : grid.cells.filter(({ date }) => dayMs(date) <= statsEndKey)
+    return { ...grid, stats: computeStats(statsCells), months: monthLabels(grid.cells, grid.weeks, locale) }
+  }, [data, startKey, endKey, statsEndKey, seed, weekStart, locale])
 
   const [innerView, setInnerView] = React.useState<View>(defaultView)
   const view = viewProp ?? innerView
@@ -597,7 +608,7 @@ export default function ContributionSkyline({
       weekdayRows = []
       for (let d = 0; d < 7 && d < n; d++) {
         const dow = new Date(dayMs(m.cells[d].date)).getUTCDay()
-        if (dow === 1 || dow === 3 || dow === 5) weekdayRows.push({ day: d, label: wf.format(dayMs(m.cells[d].date)) })
+        if (dow === 1 || dow === 3 || dow === 5) weekdayRows.push({ day: m.cells[d].day, label: wf.format(dayMs(m.cells[d].date)) })
       }
       if (hovered >= n) hovered = -1
       if (pinned >= n) pinned = -1
@@ -1189,7 +1200,7 @@ export default function ContributionSkyline({
         <h3 className="m-0 text-[15px] font-normal leading-snug">
           {title ?? (
             <>
-              <span className="font-semibold tabular-nums">{nf.format(stats.total)}</span> {noun(stats.total)} in the last year
+              <span className="font-semibold tabular-nums">{nf.format(stats.total)}</span> {noun(stats.total)} in {startKey === undefined ? "the last year" : new Date(startKey).getUTCFullYear()}
             </>
           )}
         </h3>

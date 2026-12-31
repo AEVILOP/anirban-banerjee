@@ -26,7 +26,7 @@ const CORE_ROWS: StackRowMeta[] = [
     id: 'languages',
     code: '01',
     title: 'Languages',
-    caption: 'JavaScript, TypeScript, C++, Java, C, and SQL.',
+    caption: 'JavaScript, TypeScript, C++, Java, and C.',
   },
   {
     id: 'presentation',
@@ -45,7 +45,7 @@ const CORE_ROWS: StackRowMeta[] = [
     id: 'data',
     code: '04',
     title: 'Data Layer',
-    caption: 'MongoDB, Mongoose, PostgreSQL, and SQL.',
+    caption: 'MongoDB, Mongoose, PostgreSQL, and MySQL.',
   },
   {
     id: 'workflow',
@@ -95,23 +95,39 @@ export function Skills() {
     const visibleSkills = skills
       .filter((skill) => skill.visible !== false)
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    const hasMySQL = skills.some((skill) =>
+      LEGACY_CATEGORY_MAP[skill.category] === 'data' && skill.name.trim().toLowerCase() === 'mysql',
+    )
+    const legacySqlCards = visibleSkills.filter((skill) => {
+      const category = LEGACY_CATEGORY_MAP[skill.category]
+      return (category === 'languages' || category === 'data') && skill.name.trim().toLowerCase() === 'sql'
+    })
+    const replacement = hasMySQL
+      ? undefined
+      : legacySqlCards.find((skill) => LEGACY_CATEGORY_MAP[skill.category] === 'data') ?? legacySqlCards[0]
 
     for (const skill of visibleSkills) {
-      const cat: RowId = LEGACY_CATEGORY_MAP[skill.category] ?? 'application'
+      const useMySQL = skill === replacement
+      if (!useMySQL && legacySqlCards.includes(skill)) continue
+
+      const cat: RowId = useMySQL ? 'data' : LEGACY_CATEGORY_MAP[skill.category] ?? 'application'
+      const name = useMySQL ? 'MySQL' : skill.name
+      const palette = badgePalette(name)
       const meta = CORE_ROWS.find((row) => row.id === cat)
-      const accent = skill.accent || badgePalette(skill.name).accent
+      const accent = useMySQL ? palette.accent : skill.accent || palette.accent
+      const group = useMySQL ? 'Relational & SQL' : skill.group
 
       buckets[cat].push({
         id: skill._id || skill.name,
-        name: skill.name,
+        name,
         accent,
-        role: skill.status === 'learning' ? 'Currently learning' : (skill.group || meta?.title || 'Core Stack'),
+        role: skill.status === 'learning' ? 'Currently learning' : (group || meta?.title || 'Core Stack'),
         mark: (
           <TechnologyMark
-            name={skill.name}
-            logoKey={skill.logoKey}
-            logoUrl={skill.logoUrl}
-            lightWell={skill.lightWell}
+            name={name}
+            logoKey={useMySQL ? palette.logos?.[0] : skill.logoKey}
+            logoUrl={useMySQL ? undefined : skill.logoUrl}
+            lightWell={useMySQL ? palette.lightWell : skill.lightWell}
             accent={accent}
           />
         ),

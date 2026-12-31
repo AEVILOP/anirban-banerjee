@@ -28,7 +28,12 @@ export function GitHubActivity() {
   const { github } = portfolio.socials
   const username = !github.isPlaceholder ? extractGitHubUsername(github.href) : null
 
-  const [contributions, setContributions] = useState<ContributionDay[] | null>()
+  const [activity, setActivity] = useState<{
+    username: string
+    year: number
+    through: Date
+    days: ContributionDay[] | null
+  }>()
   const [nearViewport, setNearViewport] = useState(false)
 
   useEffect(() => {
@@ -47,26 +52,36 @@ export function GitHubActivity() {
     if (!username || !nearViewport) return
     const controller = new AbortController()
 
-    fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`, {
-      signal: controller.signal,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload: { contributions?: Array<{ date?: string; count?: number }> } | null) => {
-        const list = payload?.contributions
+    const refresh = async () => {
+      const through = new Date()
+      const year = through.getFullYear()
+      try {
+        const response = await fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=${year}`, {
+          signal: controller.signal,
+        })
+        if (!response.ok) throw new Error('Could not load GitHub contributions')
+        const payload: { contributions?: Array<{ date?: string; count?: number }> } = await response.json()
+        if (!Array.isArray(payload.contributions)) throw new Error('Invalid contribution data')
+        const days = payload.contributions.filter((item): item is ContributionDay =>
+          item && typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
+          item.date.startsWith(`${year}-`) &&
+          typeof item.count === 'number' && Number.isInteger(item.count) && item.count >= 0,
+        )
+        if (!controller.signal.aborted) setActivity({ username, year, through, days })
+      } catch {
         if (controller.signal.aborted) return
-        const normalized = Array.isArray(list)
-          ? list.filter((item): item is ContributionDay =>
-              item && typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
-              typeof item.count === 'number' && Number.isInteger(item.count) && item.count >= 0,
-            )
-          : []
-        setContributions(normalized.length ? normalized : null)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setContributions(null)
-      })
+        setActivity((previous) => previous?.username === username && previous.year === year
+          ? previous
+          : { username, year, through, days: null })
+      }
+    }
 
-    return () => controller.abort()
+    void refresh()
+    const timer = window.setInterval(() => { void refresh() }, 60 * 60 * 1000)
+    return () => {
+      controller.abort()
+      window.clearInterval(timer)
+    }
   }, [nearViewport, username])
 
   useLayoutEffect(() => {
@@ -91,6 +106,8 @@ export function GitHubActivity() {
     return () => ctx.revert()
   }, [])
 
+  const currentActivity = activity?.username === username ? activity : undefined
+
   return (
     <section
       ref={sectionRef}
@@ -101,10 +118,13 @@ export function GitHubActivity() {
     >
       <div className="container">
         <div className="activity-card-wrap">
-          {contributions ? (
+          {currentActivity?.days ? (
             <Suspense fallback={<span className="sr-only" role="status">Loading contribution chart</span>}>
               <ContributionSkyline
-                data={contributions}
+                data={currentActivity.days}
+                startDate={`${currentActivity.year}-01-01`}
+                endDate={`${currentActivity.year}-12-31`}
+                statsThrough={currentActivity.through}
                 defaultView="3d"
                 palette={SAGE_FOREST_PALETTE}
                 unit="contribution"
@@ -114,7 +134,7 @@ export function GitHubActivity() {
           ) : nearViewport && (
             <div className="activity-status">
               <h2>GitHub activity</h2>
-              <p role="status">{contributions === undefined && username
+              <p role="status">{currentActivity === undefined && username
                 ? 'Loading GitHub contributions…'
                 : 'Contribution data is currently unavailable.'}</p>
               {username && <a href={github.href} target="_blank" rel="noreferrer">View GitHub profile</a>}

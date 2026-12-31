@@ -86,7 +86,6 @@ export interface GsapFlipCardProps {
   stackOffsetX?: number;
   stackOffsetY?: number;
   stackRotation?: number;
-  showCounter?: boolean;
   defaultOpened?: boolean;
   dismissible?: boolean;
   onClose?: () => void;
@@ -223,7 +222,6 @@ export function GsapFlipCard({
   stackOffsetX = 3,
   stackOffsetY = 9,
   stackRotation = 0,
-  showCounter = true,
   defaultOpened = true,
   dismissible = false,
   onClose,
@@ -271,10 +269,11 @@ export function GsapFlipCard({
   const railCount = Math.max(items.length - 1, 0);
   const scale = effectiveWidth < 1180 ? Math.max(0.76, effectiveWidth / 1180) : 1;
   const tW = Math.round(thumbWidth * scale);
-  const tH = Math.round(thumbHeight * scale);
-  const gap = Math.round(thumbGap * scale);
   const hW = Math.max(300, Math.min(Math.round(heroWidth * scale), Math.round(effectiveWidth * 0.41)));
   const hH = Math.max(340, Math.round(heroHeight * (hW / heroWidth || 1)));
+  const gap = Math.min(Math.round(thumbGap * scale), hH / (2 * Math.max(1, railCount)));
+  const tH = railCount ? (hH - gap * (railCount - 1)) / railCount : Math.round(thumbHeight * scale);
+  const stageMinHeight = `max(calc(100svh - var(--nav-height, 74px)), ${hH + 48}px)`;
   const railX = Math.max(20, Math.round(effectiveWidth * 0.035));
   const heroX = Math.max(railX + tW + 260, effectiveWidth - hW - railX);
 
@@ -283,8 +282,7 @@ export function GsapFlipCard({
       if (slot === 0) {
         return { x: heroX, y: 0, w: hW, h: hH, r: rounded, z: items.length + 2 };
       }
-      const railHeight = railCount * tH + Math.max(0, railCount - 1) * gap;
-      const top = -railHeight / 2 + (slot - 1) * (tH + gap);
+      const top = -hH / 2 + (slot - 1) * (tH + gap);
       return {
         x: railX,
         y: top + tH / 2,
@@ -294,7 +292,7 @@ export function GsapFlipCard({
         z: items.length - slot,
       };
     },
-    [heroX, hW, hH, railX, tW, tH, gap, railCount, rounded, items.length]
+    [heroX, hW, hH, railX, tW, tH, gap, rounded, items.length]
   );
 
   const select = useCallback(
@@ -438,13 +436,6 @@ export function GsapFlipCard({
         style={{ background: backgroundColor, color: textColor }}
       >
         <div className="container flex flex-col gap-6 py-8">
-          {showCounter && (
-            <div className="font-mono text-xs tracking-wider">
-              <span className="font-semibold">{activeSerial}</span>
-              <span style={{ color: mutedColor }}> / {String(items.length).padStart(2, "0")}</span>
-            </div>
-          )}
-
           {activeItem && (
             <div
               className="relative aspect-[4/3] w-full overflow-hidden border border-[#171916]/25 bg-[#E7EAE0]"
@@ -454,30 +445,20 @@ export function GsapFlipCard({
             </div>
           )}
 
-          {/* Left serial list adapted cleanly as horizontal index pills on mobile */}
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Projects serial selector">
-            {items.map((item, idx) => {
-              const label = item.serial || String(idx + 1).padStart(2, "0");
-              const selected = idx === activeIndex;
-              return (
-                <button
-                  key={item.id ?? idx}
-                  type="button"
-                  onClick={() => select(idx)}
-                  aria-current={selected || undefined}
-                  className="inline-flex items-center gap-2 rounded-sm border px-3 py-1.5 font-mono text-xs transition-colors"
-                  style={{
-                    borderColor: selected ? "#171916" : "rgba(23,25,22,0.22)",
-                    background: selected ? "#171916" : "#F6F8F4",
-                    color: selected ? "#F2F4ED" : "#171916",
-                  }}
-                >
-                  <span>{label}</span>
-                  <span>{item.title}</span>
-                </button>
-              );
-            })}
-          </div>
+          {items.length > 1 && (
+            <select
+              aria-label="Choose a project"
+              className="min-h-11 w-full rounded-sm border border-[#171916]/30 bg-[#F6F8F4] px-3 text-base text-[#171916]"
+              value={activeIndex}
+              onChange={(event) => select(Number(event.target.value))}
+            >
+              {items.map((item, index) => (
+                <option key={item.id ?? index} value={index}>
+                  {item.title || `Project ${index + 1}`}
+                </option>
+              ))}
+            </select>
+          )}
 
           <div ref={detailsRef} className="flex flex-col gap-4">
             <p className="font-mono text-xs uppercase tracking-widest" style={{ color: mutedColor }}>
@@ -570,44 +551,9 @@ export function GsapFlipCard({
         color: textColor,
         position: "relative",
         width: "100%",
-        minHeight: "calc(100svh - var(--nav-height, 74px))",
+        minHeight: stageMinHeight,
       }}
     >
-      {/* Serial project index bar along left margin */}
-      <div
-        className="absolute top-6 z-40 flex items-center gap-3"
-        style={{ left: railX }}
-      >
-        {showCounter && (
-          <div className="font-mono text-xs tracking-wider">
-            <span className="font-semibold">{activeSerial}</span>
-            <span style={{ color: mutedColor }}> / {String(items.length).padStart(2, "0")}</span>
-          </div>
-        )}
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Projects list">
-          {items.map((item, idx) => {
-            const label = item.serial || String(idx + 1).padStart(2, "0");
-            const selected = idx === activeIndex;
-            return (
-              <button
-                key={item.id ?? idx}
-                type="button"
-                onClick={() => select(idx)}
-                aria-current={selected || undefined}
-                className="rounded-sm border px-2 py-0.5 font-mono text-[11px] transition-colors"
-                style={{
-                  borderColor: selected ? "#171916" : "rgba(23,25,22,0.22)",
-                  background: selected ? "#171916" : "#F6F8F4",
-                  color: selected ? "#F2F4ED" : "#62665F",
-                }}
-              >
-                {label} · {item.title}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Left vertical serial anchor card when only 1 project exists */}
       {items.length === 1 && (
         <div
@@ -631,7 +577,7 @@ export function GsapFlipCard({
           if (dismissible && e.target === e.currentTarget) close();
         }}
         className="relative w-full"
-        style={{ position: "relative", width: "100%", minHeight: "calc(100svh - var(--nav-height, 74px))" }}
+        style={{ minHeight: stageMinHeight }}
       >
         {/* Middle Details Column */}
         <div

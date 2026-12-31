@@ -309,9 +309,12 @@
     gap: 0.2rem;
   }
 
+  .stack-step-num,
+  .stack-row-num { display: none; }
+
   .stack-step-btn {
-    min-height: 33px;
-    padding: 0 9px;
-    font-size: 0.68rem;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 0.72rem;
   }
 }
